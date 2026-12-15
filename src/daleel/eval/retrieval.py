@@ -9,6 +9,7 @@ import math
 import platform
 import sys
 from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -72,42 +73,59 @@ def subset(questions: Sequence[Question], name: str) -> list[Question]:
     return list(questions)
 
 
-def evaluate(
-    questions: Sequence[Question],
-    corpus: Mapping[str, Mapping[str, Any]],
-    configs: Sequence[Config] = CONFIGS,
-) -> dict[str, Any]:
-    articles = list(corpus.values())
+Rankings = Mapping[str, Mapping[str, Sequence[str]]]
+
+
+def score_rankings(questions: Sequence[Question], rankings: Rankings) -> dict[str, Any]:
+    """Metrics, misses and per-question ranks for full rankings by retriever, then question id."""
     per_question: dict[str, dict[str, Any]] = {
         q.id: {"id": q.id, "amended": q.amended, "gold_articles": list(q.gold_articles)}
         for q in questions
     }
     metrics: dict[str, Any] = {}
     missed: dict[str, list[str]] = {}
-    indexed = 0
-    for config in configs:
-        index = BM25Index(articles, config)
-        indexed = len(index)
+    for config, by_question in rankings.items():
         ranks: dict[str, int | None] = {}
         for q in questions:
-            ranking = [h.article_id for h in index.search(q.question)]
+            ranking = list(by_question[q.id])
             ranks[q.id] = first_gold_rank(ranking, q.gold_articles)
-            per_question[q.id][config.name] = {"rank": ranks[q.id], "top10": ranking[:MAX_K]}
-        metrics[config.name] = {
+            per_question[q.id][config] = {"rank": ranks[q.id], "top10": ranking[:MAX_K]}
+        metrics[config] = {
             name: summarize([ranks[q.id] for q in subset(questions, name)]) for name in SUBSETS
         }
-        missed[config.name] = [
-            q.id for q in questions if ranks[q.id] is None or ranks[q.id] > MAX_K
-        ]
+        missed[config] = [q.id for q in questions if ranks[q.id] is None or ranks[q.id] > MAX_K]
+    return {
+        "metrics": metrics,
+        f"missed_at_{MAX_K}": missed,
+        "questions": list(per_question.values()),
+    }
+
+
+def bm25_rankings(
+    questions: Sequence[Question], articles: Sequence[Mapping[str, Any]], config: Config
+) -> tuple[dict[str, list[str]], int]:
+    index = BM25Index(articles, config)
+    rankings = {q.id: [h.article_id for h in index.search(q.question)] for q in questions}
+    return rankings, len(index)
+
+
+def evaluate(
+    questions: Sequence[Question],
+    corpus: Mapping[str, Mapping[str, Any]],
+    configs: Sequence[Config] = CONFIGS,
+) -> dict[str, Any]:
+    articles = list(corpus.values())
+    rankings: dict[str, dict[str, list[str]]] = {}
+    indexed = 0
+    for config in configs:
+        rankings[config.name], indexed = bm25_rankings(questions, articles, config)
     return {
         "indexed_articles": indexed,
         "configs": [
             {"name": c.name, "strip_prefixes": c.strip_prefixes, "k1": c.k1, "b": c.b}
             for c in configs
         ],
-        "metrics": metrics,
-        f"missed_at_{MAX_K}": missed,
-        "questions": list(per_question.values()),
+        **score_rankings(questions, rankings),
     }
 
 
@@ -136,11 +154,17 @@ def table(report: Mapping[str, Any]) -> str:
     return "\n".join(line.rstrip() for line in lines)
 
 
-def missed_lines(report: Mapping[str, Any], questions: Sequence[Question]) -> list[str]:
+def missed_lines(
+    report: Mapping[str, Any],
+    questions: Sequence[Question],
+    configs: Collection[str] | None = None,
+) -> list[str]:
     by_id = {q.id: q for q in questions}
     by_qid = {r["id"]: r for r in report["questions"]}
     out = []
     for config, ids in report[f"missed_at_{MAX_K}"].items():
+        if configs is not None and config not in configs:
+            continue
         out.append(f"missed at k={MAX_K}, {config}: {len(ids)}")
         for qid in ids:
             q = by_id[qid]
@@ -150,23 +174,39 @@ def missed_lines(report: Mapping[str, Any], questions: Sequence[Question]) -> li
     return out
 
 
-def run(data_dir: Path, output: Path, name: str = golden.NAME) -> int:
+@dataclass(frozen=True)
+class Inputs:
+    golden: Path
+    golden_sha256: str
+    questions: list[Question]
+    corpus: dict[str, dict[str, Any]]
+    corpus_sha256: str
+
+
+def load_inputs(data_dir: Path, name: str = golden.NAME) -> Inputs:
+    """Frozen-checked answerable questions and the validated corpus; raises GoldenError/OSError."""
     paths = golden.Paths(data_dir, name)
+    golden_sha = golden.sha256_hex(paths.golden.read_bytes())
+    golden.check_frozen(json.loads(paths.meta.read_text(encoding="utf-8")), golden_sha)
+    records = golden.load_golden(paths.golden)
+    corpus, corpus_sha = golden.load_corpus(build.Paths(data_dir))
+    golden.validate(records, corpus)
+    questions = [q for q in records if q.type == golden.ANSWERABLE]
+    return Inputs(paths.golden, golden_sha, questions, corpus, corpus_sha)
+
+
+def run(data_dir: Path, output: Path, name: str = golden.NAME) -> int:
     try:
-        golden_sha = golden.sha256_hex(paths.golden.read_bytes())
-        golden.check_frozen(json.loads(paths.meta.read_text(encoding="utf-8")), golden_sha)
-        records = golden.load_golden(paths.golden)
-        corpus, corpus_sha = golden.load_corpus(build.Paths(data_dir))
-        golden.validate(records, corpus)
+        inputs = load_inputs(data_dir, name)
     except (GoldenError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    questions = [q for q in records if q.type == golden.ANSWERABLE]
+    questions, corpus = inputs.questions, inputs.corpus
     report = {
-        "golden": paths.golden.name,
-        "golden_sha256": golden_sha,
-        "labor_law_sha256": corpus_sha,
+        "golden": inputs.golden.name,
+        "golden_sha256": inputs.golden_sha256,
+        "labor_law_sha256": inputs.corpus_sha256,
         "versions": {
             "python": platform.python_version(),
             "daleel": daleel.__version__,

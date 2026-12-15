@@ -83,6 +83,32 @@ def test_repeated_query_terms_count_once() -> None:
     assert index.scores("التجربة") == index.scores("التجربة التجربة")
 
 
+LONG = article("art-020", "عقد العمل المكتوب\nالاجر الشهري\nمكافاه نهايه الخدمه")
+CHUNKED = Config("chunked", strip_prefixes=False, chunk_tokens=3)
+
+
+def test_chunked_index_scores_chunks_and_returns_articles() -> None:
+    index = BM25Index([*ARTICLES, LONG], CHUNKED)
+    assert len(index) == 5
+    assert len(index.chunks.texts) == 7
+    hits = index.search("الاجر مكافاه")
+    assert [h.article_id for h in hits] == ["art-020"]
+    chunk_scores = index.scores("الاجر مكافاه")
+    assert hits[0].score == max(chunk_scores.values())
+
+
+def test_chunked_exclude_removes_every_chunk_of_the_article() -> None:
+    index = BM25Index([*ARTICLES, LONG], CHUNKED, exclude={"art-020"})
+    assert "art-020" not in index.article_ids
+    assert len(index.chunks.texts) == 4
+    assert index.search("الاجر مكافاه") == []
+
+
+def test_unchunked_configs_match_one_chunk_per_article() -> None:
+    index = BM25Index(ARTICLES, PLAIN)
+    assert index.chunks.chunk_article == list(range(len(index)))
+
+
 def test_bm25_score_formula() -> None:
     docs = [article("a", "اجر اجر عقد"), article("b", "عقد")]
     config = Config("t", strip_prefixes=False, k1=1.2, b=0.75)
