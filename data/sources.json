@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "id": "boe-labor-law",
+      "title": "نظام العمل",
+      "publisher": "هيئة الخبراء بمجلس الوزراء",
+      "url": "https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/08381293-6388-48e2-8ad2-a9a700f2aa94/1",
+      "role": "text",
+      "retrieved_at": "2026-12-15T04:03:53Z",
+      "sha256": "758736a44e7c6201427f11317c74f931e0e0d986975e7f5bbe4670f0a599b36d",
+      "bytes": 567622
+    },
+    {
+      "id": "hrsd-labor-law-consolidated",
+      "title": "نظام العمل (نسخة محدثة)",
+      "publisher": "وزارة الموارد البشرية والتنمية الاجتماعية",
+      "url": "https://www.hrsd.gov.sa/sites/default/files/2025-11/labor-law.pdf",
+      "role": "reference",
+      "retrieved_at": "2026-12-15T04:03:54Z",
+      "sha256": "cfb8e0e6bb0176ebe045e38aed072fc4f7ce5c2f72ee796f4de0beb216c4b5d6",
+      "bytes": 1141447
+    }
+  ]
+}

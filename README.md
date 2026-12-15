@@ -16,6 +16,18 @@ official text.
 
 ## Corpus
 
+Version 1 covers نظام العمل only. The text comes from the Bureau of Experts page
+(laws.boe.gov.sa), which shows the original 1426H text with amendment notes. The HRSD
+consolidated PDF is downloaded as a reference for checking and is never used as text.
+
+```
+uv run python -m daleel.corpus.fetch           # download into data/raw/, write data/sources.json
+uv run python -m daleel.corpus.fetch --verify  # check data/raw/ against data/sources.json
+```
+
+`data/sources.json` records the URL, retrieval time (UTC), sha256 and size of each file.
+`data/raw/` is not committed.
+
 ## Method
 
 ## Evaluation
