@@ -319,6 +319,12 @@ def test_committed_corpus_matches_its_meta() -> None:
     assert meta["records"] == len(corpus.decode("utf-8").splitlines())
 
 
+def test_committed_corpus_has_no_article_needing_review() -> None:
+    lines = COMMITTED.corpus.read_text(encoding="utf-8").splitlines()
+    pending = [r["article_id"] for r in map(json.loads, lines) if r["status"] == "needs_review"]
+    assert pending == []
+
+
 @pytest.mark.skipif(not COMMITTED.interim.is_file(), reason="parsed BOE articles not built")
 def test_committed_corpus_is_reproducible() -> None:
     records = build.load_records(COMMITTED.interim)
