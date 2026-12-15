@@ -1,0 +1,27 @@
+{
+  "articles": [
+    {"current_id": "art-011-bis", "original_id": "added", "decree": "م/46", "source": "art-011"},
+    {"current_id": "art-079-bis", "original_id": "added", "decree": "م/44", "source": "art-079-bis"},
+    {"current_id": "art-131-bis", "original_id": "added", "decree": "م/5", "source": "art-131"},
+    {"current_id": "art-229-bis", "original_id": "added", "decree": "م/44", "source": "art-229-bis"},
+    {"current_id": "art-231", "original_id": "art-240", "decree": "م/46"},
+    {"current_id": "art-232", "original_id": "art-242", "decree": "م/46"},
+    {"current_id": "art-233", "original_id": "added", "decree": "م/46", "source": "art-233-added", "also_noted_on": ["art-242"]},
+    {"current_id": "art-234", "original_id": "added", "decree": "م/14", "source": "art-234-added"},
+    {"current_id": "art-235", "original_id": "added", "decree": "م/14", "source": "art-235-added"}
+  ],
+  "absorbed": [
+    {"original_id": "art-014", "into": ["art-012", "art-013"], "decree": "م/46"},
+    {"original_id": "art-152", "into": ["art-151"], "decree": "م/46"},
+    {"original_id": "art-231", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-232", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-233", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-234", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-235", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-236", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-237", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-238", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-239", "into": ["art-229", "art-230"], "decree": "م/46"},
+    {"original_id": "art-241", "into": ["art-229", "art-230"], "decree": "م/46"}
+  ]
+}
