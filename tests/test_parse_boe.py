@@ -148,6 +148,15 @@ def test_note_type(text: str, expected: str) -> None:
     assert parse_boe.note_type(text) == expected
 
 
+def test_extract_decrees_finds_every_decree() -> None:
+    text = (
+        "عُدلت الفقرة (4) بموجب المرسوم الملكي رقم (م / 46 ) وتاريخ 5 / 6 / 1436هـ، كما جرى "
+        "تعديل آخر بموجب بالمرسوم الملكي رقم (م / 134) وتاريخ 27 / 11 / 1440هـ"
+    )
+    assert parse_boe.extract_decrees(text) == [("م/46", "1436-06-05"), ("م/134", "1440-11-27")]
+    assert parse_boe.extract_decree(text) == ("م/46", "1436-06-05")
+
+
 def test_structure_passes_on_fixture(records: list[dict]) -> None:
     parse_boe.check_structure(records, expected_count=3)
 

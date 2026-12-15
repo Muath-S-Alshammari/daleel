@@ -35,3 +35,4 @@ models/
 screenshots/
 data/raw/
 data/interim/
+data/amendments/review_queue.md

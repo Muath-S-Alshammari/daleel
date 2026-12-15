@@ -133,10 +133,7 @@ def _heading_text(tag: Tag) -> str:
     return re.sub(r"\s+", " ", tag.get_text(" ")).strip()
 
 
-def extract_decree(text: str) -> tuple[str | None, str | None]:
-    match = DECREE.search(text)
-    if not match:
-        return None, None
+def _decree(match: re.Match[str]) -> tuple[str, str | None]:
     parts = [int(p) for p in re.findall(r"\d+", match[2])]
     if parts[0] > 1000:
         year, month, day = parts
@@ -145,6 +142,15 @@ def extract_decree(text: str) -> tuple[str | None, str | None]:
     else:
         return f"م/{int(match[1])}", None
     return f"م/{int(match[1])}", f"{year:04d}-{month:02d}-{day:02d}"
+
+
+def extract_decrees(text: str) -> list[tuple[str, str | None]]:
+    return [_decree(m) for m in DECREE.finditer(text)]
+
+
+def extract_decree(text: str) -> tuple[str | None, str | None]:
+    found = extract_decrees(text)
+    return found[0] if found else (None, None)
 
 
 def note_type(text: str) -> str:

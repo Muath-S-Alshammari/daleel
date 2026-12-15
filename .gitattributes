@@ -1,0 +1,2 @@
+data/corpus/* text eol=lf
+data/amendments/*.json text eol=lf

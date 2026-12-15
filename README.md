@@ -28,6 +28,25 @@ uv run python -m daleel.corpus.fetch --verify  # check data/raw/ against data/so
 `data/sources.json` records the URL, retrieval time (UTC), sha256 and size of each file.
 `data/raw/` is not committed.
 
+```
+uv run python -m daleel.corpus.parse_boe          # data/raw/ -> data/interim/boe_articles.jsonl
+uv run python -m daleel.corpus.build              # -> data/corpus/labor_law.jsonl
+uv run python -m daleel.corpus.build --strict     # fail while any article needs review
+```
+
+The build applies amendment notes in decree-date order and uses the current official numbering
+for article ids. It applies a note only when it is unambiguous: a whole-article replacement, an
+added article, or a repeal of the article or its part. Every other note (partial edits, added
+paragraphs or definitions, merges) leaves the article as `needs_review` until a reviewed text is
+added to `data/amendments/manual_overrides.json`.
+
+- `data/amendments/renumbering.json`: moved and added articles, and original articles absorbed
+  by merges, each with its decree.
+- `data/corpus/labor_law.meta.json`: counts by status and basis, the source content hash, and the
+  sha256 of `labor_law.jsonl`.
+- `data/amendments/review_queue.md` (not committed): each article that needs review, with its
+  original text, its notes in date order, and the reason it was not automated.
+
 ## Method
 
 ## Evaluation
