@@ -16,6 +16,16 @@ from daleel.corpus.parse_boe import ParseError
 
 STATUSES = ("in_force", "repealed", "needs_review")
 BASES = ("original", "auto_replacement", "added", "manual_override")
+CORRECTION_FIELDS = {"article_id", "find", "replace", "category", "source", "note"}
+CORRECTION_CATEGORIES = (
+    "meaning_typo",
+    "missing_words",
+    "term_substitution",
+    "spelling",
+    "decree_text",
+)
+REFERENCE_SOURCES = {s.id for s in fetch.SOURCES if s.role == "reference"}
+GAZETTE_URL = "https://www.uqn.gov.sa/"
 AMENDMENT_PHRASES = (
     "تم تعديل",
     "عُدلت هذه المادة",
@@ -284,6 +294,7 @@ def build_article(
         "original_id": original_id,
         "basis": basis,
         "amended_by": _amended_by(decrees),
+        "reference_corrections": [],
     }
     return record, review
 
@@ -439,6 +450,52 @@ def accounting_problems(
     return problems
 
 
+def occurrences(text: str, find: str) -> int:
+    return sum(text.startswith(find, i) for i in range(len(text)))
+
+
+def correction_problem(correction: Any) -> str | None:
+    if not isinstance(correction, dict) or set(correction) != CORRECTION_FIELDS:
+        return f"needs exactly {sorted(CORRECTION_FIELDS)}"
+    if not all(isinstance(v, str) for v in correction.values()):
+        return "all fields must be strings"
+    if correction["category"] not in CORRECTION_CATEGORIES:
+        return f"category must be one of {CORRECTION_CATEGORIES}"
+    source = correction["source"]
+    if source not in REFERENCE_SOURCES and not source.startswith(GAZETTE_URL):
+        return f"source must be one of {sorted(REFERENCE_SOURCES)} or a {GAZETTE_URL} URL"
+    if not correction["find"] or correction["find"] == correction["replace"]:
+        return "find must be non-empty and differ from replace"
+    return None
+
+
+def apply_corrections(
+    records: Sequence[dict[str, Any]], corrections: Sequence[Mapping[str, Any]]
+) -> list[str]:
+    """Apply each correction in order; its find must occur exactly once in the text as it stands."""
+    by_id = {r["article_id"]: r for r in records}
+    problems = []
+    for i, correction in enumerate(corrections):
+        problem = correction_problem(correction)
+        if problem:
+            problems.append(f"reference correction {i}: {problem}")
+            continue
+        aid, find = correction["article_id"], correction["find"]
+        record = by_id.get(aid)
+        if record is None:
+            problems.append(f"reference correction {i}: unknown article {aid}")
+            continue
+        count = occurrences(record["text"], find)
+        if count != 1:
+            problems.append(f"{aid}: correction find matches {count} times, expected 1: {find!r}")
+            continue
+        record["text"] = record["text"].replace(find, correction["replace"])
+        record["reference_corrections"].append(
+            {"category": correction["category"], "source": correction["source"]}
+        )
+    return problems
+
+
 def check_corpus(records: Sequence[Mapping[str, Any]]) -> list[str]:
     problems = []
     ids = Counter(r["article_id"] for r in records)
@@ -458,6 +515,7 @@ def build(
     records: Sequence[dict[str, Any]],
     renumbering: Mapping[str, Any],
     overrides: Mapping[str, Any],
+    corrections: Sequence[Mapping[str, Any]] = (),
 ) -> Result:
     by_id: dict[str, dict[str, Any]] = {}
     for record in records:
@@ -527,6 +585,7 @@ def build(
     problems += [
         f"override for unknown article {aid}" for aid in overrides if aid not in output_ids
     ]
+    problems += apply_corrections(result.records, corrections)
     problems += check_corpus(result.records)
     if problems:
         raise BuildError("\n".join(problems))
@@ -547,6 +606,14 @@ def make_meta(
 ) -> dict[str, Any]:
     statuses = Counter(r["status"] for r in result.records)
     bases = Counter(r["basis"] for r in result.records)
+    applied = [c for r in result.records for c in r["reference_corrections"]]
+    categories = Counter(c["category"] for c in applied)
+    corrections = {
+        "applied": len(applied),
+        "articles": sum(bool(r["reference_corrections"]) for r in result.records),
+        "by_category": {c: categories.get(c, 0) for c in CORRECTION_CATEGORIES},
+        "by_source": dict(sorted(Counter(c["source"] for c in applied).items())),
+    }
     return {
         "source_id": parse_boe.BOE_SOURCE_ID,
         "source_content_sha256": source_sha256,
@@ -554,6 +621,7 @@ def make_meta(
         "records": len(result.records),
         "by_status": {s: statuses.get(s, 0) for s in STATUSES},
         "by_basis": {b: bases.get(b, 0) for b in BASES},
+        "reference_corrections": corrections,
         "needs_review": [r.article_id for r in result.reviews],
         "absorbed": result.absorbed,
         "labor_law_sha256": sha256_hex(corpus),
@@ -606,6 +674,10 @@ class Paths:
         return self.data_dir / "amendments" / "manual_overrides.json"
 
     @property
+    def corrections(self) -> Path:
+        return self.data_dir / "amendments" / "reference_corrections.json"
+
+    @property
     def review_queue(self) -> Path:
         return self.data_dir / "amendments" / "review_queue.md"
 
@@ -636,10 +708,15 @@ def run(paths: Paths, records: Sequence[dict[str, Any]], strict: bool) -> int:
     try:
         renumbering_raw = _read(paths.renumbering)
         overrides_raw = _read(paths.overrides)
+        corrections_raw = _read(paths.corrections)
+        corrections = json.loads(corrections_raw.decode("utf-8"))
+        if not isinstance(corrections, list):
+            raise BuildError(f"{paths.corrections} must hold a list")
         result = build(
             records,
             json.loads(renumbering_raw.decode("utf-8")),
             json.loads(overrides_raw.decode("utf-8")),
+            corrections,
         )
     except BuildError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -656,7 +733,11 @@ def run(paths: Paths, records: Sequence[dict[str, Any]], strict: bool) -> int:
         result,
         corpus,
         parse_boe.content_sha256(records),
-        {"renumbering": renumbering_raw, "manual_overrides": overrides_raw},
+        {
+            "renumbering": renumbering_raw,
+            "manual_overrides": overrides_raw,
+            "reference_corrections": corrections_raw,
+        },
     )
     paths.corpus.parent.mkdir(parents=True, exist_ok=True)
     paths.corpus.write_bytes(corpus)
@@ -666,6 +747,7 @@ def run(paths: Paths, records: Sequence[dict[str, Any]], strict: bool) -> int:
     print(f"records: {meta['records']}")
     print(f"by_status: {meta['by_status']}")
     print(f"by_basis: {meta['by_basis']}")
+    print(f"reference_corrections: {meta['reference_corrections']}")
     print(f"needs_review ({len(needs_review)}): {needs_review}")
     print(f"wrote {paths.corpus}, {paths.meta}, {paths.review_queue}")
     return 0

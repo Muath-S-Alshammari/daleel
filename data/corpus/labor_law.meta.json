@@ -2,7 +2,8 @@
   "source_id": "boe-labor-law",
   "source_content_sha256": "71a3c32834d87d7480477dcc7349e1db13318f08e696c68a1098f7b56131bec2",
   "renumbering_sha256": "c9f06fec563512ffc77698af78b56097cd543a763760af1ffd03ac60cc944f29",
-  "manual_overrides_sha256": "42e032c2e7564a05ea708a133e5e21474e375c0b57caa009505971c2781962c1",
+  "manual_overrides_sha256": "acdc18931017a6858871cc21e48056ac1780f3d7ea8da55c93e25c79d7fdbf87",
+  "reference_corrections_sha256": "1105677e6389b37dbd23d0530339bbe9c0a63acb4102f0fbd7ed62642a3eac23",
   "records": 240,
   "by_status": {
     "in_force": 211,
@@ -14,6 +15,21 @@
     "auto_replacement": 45,
     "added": 7,
     "manual_override": 22
+  },
+  "reference_corrections": {
+    "applied": 27,
+    "articles": 22,
+    "by_category": {
+      "meaning_typo": 2,
+      "missing_words": 2,
+      "term_substitution": 9,
+      "spelling": 11,
+      "decree_text": 3
+    },
+    "by_source": {
+      "hrsd-labor-law-consolidated": 20,
+      "https://www.uqn.gov.sa/details?p=25379": 7
+    }
   },
   "needs_review": [],
   "absorbed": [
@@ -30,5 +46,5 @@
     "art-239",
     "art-241"
   ],
-  "labor_law_sha256": "4856898cfcb641c03699fd58e9bde791e210c480c895f10dfc8c7bb6476aa92b"
+  "labor_law_sha256": "09610d979cde3c7364ec727b30c7d362b141733420d710bf63c566a9ccce159b"
 }

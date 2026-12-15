@@ -2,8 +2,8 @@
   "sources": {
     "reference_source_id": "hrsd-labor-law-consolidated",
     "reference_pdf_sha256": "cfb8e0e6bb0176ebe045e38aed072fc4f7ce5c2f72ee796f4de0beb216c4b5d6",
-    "labor_law_sha256": "4856898cfcb641c03699fd58e9bde791e210c480c895f10dfc8c7bb6476aa92b",
-    "review_sha256": "c1ad635ea71a400f17691f2d7cef644638acf4a8f29e466c86943bd3b2daffdc"
+    "labor_law_sha256": "09610d979cde3c7364ec727b30c7d362b141733420d710bf63c566a9ccce159b",
+    "review_sha256": "ef12bb1ae52c077e955aff21855a42159538de128bcd1f8db9dd1fe5f16c95dd"
   },
   "threshold": {
     "cosine_min": 1.0,
@@ -19,10 +19,10 @@
     "corpus_articles": 240,
     "matched": 240,
     "scored": 211,
-    "identical": 182,
-    "flagged": 29,
+    "identical": 204,
+    "flagged": 7,
     "flagged_by_cause": {
-      "text_difference": 26,
+      "text_difference": 4,
       "extraction_damage": 3,
       "alignment": 0,
       "unreviewed": 0
@@ -35,22 +35,22 @@
   },
   "distribution": {
     "cosine": {
-      "min": 0.99649,
-      "p5": 0.999733,
+      "min": 0.999381,
+      "p5": 1.0,
       "p25": 1.0,
       "median": 1.0,
       "p95": 1.0,
       "max": 1.0,
-      "mean": 0.999917
+      "mean": 0.999993
     },
     "length_ratio": {
-      "min": 0.957082,
+      "min": 0.963636,
       "p5": 1.0,
       "p25": 1.0,
       "median": 1.0,
-      "p95": 1.003546,
-      "max": 1.243802,
-      "mean": 1.002513
+      "p95": 1.0,
+      "max": 1.008772,
+      "mean": 0.999902
     }
   },
   "structure": {
@@ -108,14 +108,6 @@
   "corpus_unmatched": [],
   "flagged": [
     {
-      "article_id": "art-002",
-      "cosine": 0.999933,
-      "length_ratio": 1.023083,
-      "char_delta": 62,
-      "cause": "text_difference",
-      "note": "PDF defines الوزارة and الوزير as وزارة/وزير الموارد البشرية والتنمية الاجتماعية; corpus keeps وزارة العمل as BOE prints it, and no BOE note on this article renames the ministry. The PDF text also carries inline footnote markers 1-5."
-    },
-    {
       "article_id": "art-015",
       "cosine": 0.999683,
       "length_ratio": 1.0,
@@ -124,148 +116,12 @@
       "note": "Same wording. PDF list items are numbered 4-8 instead of 1-5."
     },
     {
-      "article_id": "art-026",
-      "cosine": 0.999952,
-      "length_ratio": 0.99729,
-      "char_delta": 1,
-      "cause": "text_difference",
-      "note": "Corpus ألا تقل نسبة العمال, PDF نسب. One-word variant."
-    },
-    {
-      "article_id": "art-028",
-      "cosine": 0.997629,
-      "length_ratio": 1.014085,
-      "char_delta": 12,
-      "cause": "text_difference",
-      "note": "PDF uses ذوي الإعاقة for both remaining المعوقين. The BOE م/44 note replaces only التي يشغلها المعوقون, which the manual override applies."
-    },
-    {
-      "article_id": "art-039",
-      "cosine": 0.999979,
-      "length_ratio": 1.001946,
-      "char_delta": 1,
-      "cause": "text_difference",
-      "note": "Corpus وزارة الموارد البشرية التنمية الاجتماعية (missing و in BOE), PDF والتنمية."
-    },
-    {
-      "article_id": "art-043",
-      "cosine": 0.997339,
-      "length_ratio": 1.243802,
-      "char_delta": 59,
-      "cause": "text_difference",
-      "note": "PDF adds النسبة التي تحدد بقرار من الوزير، ويدخل ضمن هذه النسبة العمال السعوديون after من عماله السعوديين. The BOE م/44 replacement text, which the corpus follows, does not have it. Check against the decree text."
-    },
-    {
-      "article_id": "art-046",
-      "cosine": 0.99649,
-      "length_ratio": 1.210117,
-      "char_delta": 54,
-      "cause": "text_difference",
-      "note": "PDF adds ومدة التدريب ومراحله المتتابعة والمهارة المستهدف اكتسابها منه after نوع المهنة المتعاقد للتدريب عليها. The BOE م/44 replacement text, which the corpus follows, does not have it. Check against the decree text."
-    },
-    {
-      "article_id": "art-047",
-      "cosine": 0.999905,
-      "length_ratio": 0.996078,
-      "char_delta": 1,
-      "cause": "text_difference",
-      "note": "Corpus عدد أو تنسبة (typo in BOE), PDF نسبة."
-    },
-    {
-      "article_id": "art-055",
-      "cosine": 0.999951,
-      "length_ratio": 1.002747,
-      "char_delta": 1,
-      "cause": "text_difference",
-      "note": "Corpus استمر طرفاه في تنفيذ, PDF تنفيذه."
-    },
-    {
-      "article_id": "art-076",
-      "cosine": 0.999866,
-      "length_ratio": 1.005102,
-      "char_delta": 1,
-      "cause": "text_difference",
-      "note": "Corpus المهلة المحدد (typo in BOE), PDF المحددة."
-    },
-    {
-      "article_id": "art-080",
-      "cosine": 0.999988,
-      "length_ratio": 1.0,
-      "char_delta": 2,
-      "cause": "text_difference",
-      "note": "Spelling only: corpus مسؤول, PDF مسئول."
-    },
-    {
-      "article_id": "art-081",
-      "cosine": 0.99991,
-      "length_ratio": 1.0,
-      "char_delta": 4,
-      "cause": "text_difference",
-      "note": "Spelling only: corpus المسؤول, PDF المسئول (twice)."
-    },
-    {
-      "article_id": "art-091",
-      "cosine": 0.999766,
-      "length_ratio": 0.986357,
-      "char_delta": 18,
-      "cause": "text_difference",
-      "note": "PDF reads المحكمة where the corpus has هيئة تسوية الخلافات العمالية. No BOE note on this article makes the change."
-    },
-    {
-      "article_id": "art-093",
-      "cosine": 0.997832,
-      "length_ratio": 0.957082,
-      "char_delta": 18,
-      "cause": "text_difference",
-      "note": "PDF reads المحكمة where the corpus has هيئة تسوية الخلافات العمالية. No BOE note on this article makes the change."
-    },
-    {
-      "article_id": "art-094",
-      "cosine": 0.998191,
-      "length_ratio": 0.997674,
-      "char_delta": 25,
-      "cause": "text_difference",
-      "note": "PDF reads المحكمة and للمحاكم العمالية where the corpus has هيئة تسوية الخلافات العمالية and للهيئة. No BOE note on this article makes the change."
-    },
-    {
-      "article_id": "art-095",
-      "cosine": 0.998578,
-      "length_ratio": 0.965157,
-      "char_delta": 18,
-      "cause": "text_difference",
-      "note": "PDF reads المحكمة where the corpus has هيئة تسوية الخلافات العمالية. No BOE note on this article makes the change."
-    },
-    {
       "article_id": "art-097",
       "cosine": 0.999961,
       "length_ratio": 0.997423,
       "char_delta": 1,
       "cause": "text_difference",
-      "note": "Corpus توقيف, PDF توقف in one place."
-    },
-    {
-      "article_id": "art-115",
-      "cosine": 0.999987,
-      "length_ratio": 1.001541,
-      "char_delta": 1,
-      "cause": "text_difference",
-      "note": "Corpus تحدد مدتها بعد أيام الامتحان (typo in BOE, changes the meaning), PDF بعدد أيام."
-    },
-    {
-      "article_id": "art-126",
-      "cosine": 0.999743,
-      "length_ratio": 1.0,
-      "char_delta": 2,
-      "cause": "text_difference",
-      "note": "Spelling only: corpus مسؤول, PDF مسئول."
-    },
-    {
-      "article_id": "art-151",
-      "cosine": 0.999978,
-      "length_ratio": 1.001866,
-      "char_delta": 1,
-      "cause": "text_difference",
-      "note": "Corpus تتطلب, PDF وتتطلب."
+      "note": "Corpus توقيف, PDF توقف. Not corrected: the article itself goes on to say مدة التوقيف أو الحجز, so توقيف (arrest) fits and the PDF reading looks like an HRSD typo. BOE kept."
     },
     {
       "article_id": "art-175",
@@ -273,23 +129,7 @@
       "length_ratio": 1.008772,
       "char_delta": 1,
       "cause": "text_difference",
-      "note": "PDF spells سواء with an extra alef."
-    },
-    {
-      "article_id": "art-176",
-      "cosine": 0.999719,
-      "length_ratio": 1.0,
-      "char_delta": 2,
-      "cause": "text_difference",
-      "note": "Corpus عند تأجير الرحلة, PDF تأخير. The next clause (أما إذا كان التأخير) shows تأخير is right: a BOE typo that changes the meaning."
-    },
-    {
-      "article_id": "art-178",
-      "cosine": 0.999343,
-      "length_ratio": 1.136555,
-      "char_delta": 65,
-      "cause": "text_difference",
-      "note": "Corpus والتدابير الواجب على صاحب العمل والراحة والإجازات drops words that BOE also lacks; PDF has اتخاذها للوقاية من الإصابات والأمراض المهنية والرعاية الصحية وساعات العمل before والراحة."
+      "note": "Corpus سواء, PDF سواءاً. Not corrected: سواء takes no added alef, so the PDF reading is an HRSD misspelling. BOE kept."
     },
     {
       "article_id": "art-181",
@@ -300,20 +140,12 @@
       "note": "Same wording. PDF has a stray 0 glyph where punctuation belongs."
     },
     {
-      "article_id": "art-184",
-      "cosine": 0.999895,
-      "length_ratio": 1.006098,
-      "char_delta": 2,
-      "cause": "text_difference",
-      "note": "PDF has an extra في."
-    },
-    {
       "article_id": "art-198",
       "cosine": 0.999983,
       "length_ratio": 1.001757,
       "char_delta": 1,
       "cause": "text_difference",
-      "note": "Corpus للتحقق, PDF للتحقيق."
+      "note": "Corpus تحقيق لازم للتحقق, PDF تحقيق لازم للتحقيق. Not corrected: paragraph 2 is not part of the م/44 amendment in the gazette (https://www.uqn.gov.sa/details?p=25379 amends paragraph 1 only), and the PDF reading is redundant. BOE kept."
     },
     {
       "article_id": "art-201",
@@ -324,20 +156,12 @@
       "note": "Same wording. PDF has a stray 0 glyph where punctuation belongs."
     },
     {
-      "article_id": "art-234",
-      "cosine": 0.999894,
-      "length_ratio": 1.004329,
-      "char_delta": 1,
-      "cause": "text_difference",
-      "note": "Corpus اثني عشر شهاً (typo in BOE), PDF شهراً."
-    },
-    {
       "article_id": "art-244",
       "cosine": 0.999381,
       "length_ratio": 0.963636,
       "char_delta": 6,
       "cause": "text_difference",
-      "note": "PDF reads بالمرسوم ذي الرقم without الملكي. Editorial."
+      "note": "PDF reads بالمرسوم ذي الرقم without الملكي. Not corrected: BOE gives the full name of the decree that issued the old law, and no correction category covers dropping a word. BOE kept."
     }
   ],
   "articles": [
@@ -358,12 +182,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 5,
-      "cosine": 0.999933,
-      "length_ratio": 1.023083,
-      "char_delta": 62,
-      "corpus_chars": 2686,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 2748,
       "pdf_chars": 2748,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-003",
@@ -646,12 +470,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 11,
-      "cosine": 0.999952,
-      "length_ratio": 0.99729,
-      "char_delta": 1,
-      "corpus_chars": 369,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 368,
       "pdf_chars": 368,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-027",
@@ -670,12 +494,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 12,
-      "cosine": 0.997629,
-      "length_ratio": 1.014085,
-      "char_delta": 12,
-      "corpus_chars": 284,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 288,
       "pdf_chars": 288,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-029",
@@ -802,12 +626,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 15,
-      "cosine": 0.999979,
-      "length_ratio": 1.001946,
-      "char_delta": 1,
-      "corpus_chars": 514,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 515,
       "pdf_chars": 515,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-040",
@@ -850,12 +674,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 18,
-      "cosine": 0.997339,
-      "length_ratio": 1.243802,
-      "char_delta": 59,
-      "corpus_chars": 242,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 301,
       "pdf_chars": 301,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-044",
@@ -886,24 +710,24 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 19,
-      "cosine": 0.99649,
-      "length_ratio": 1.210117,
-      "char_delta": 54,
-      "corpus_chars": 257,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 311,
       "pdf_chars": 311,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-047",
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 19,
-      "cosine": 0.999905,
-      "length_ratio": 0.996078,
-      "char_delta": 1,
-      "corpus_chars": 255,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 254,
       "pdf_chars": 254,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-048",
@@ -994,12 +818,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 21,
-      "cosine": 0.999951,
-      "length_ratio": 1.002747,
-      "char_delta": 1,
-      "corpus_chars": 364,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 365,
       "pdf_chars": 365,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-056",
@@ -1246,12 +1070,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 26,
-      "cosine": 0.999866,
-      "length_ratio": 1.005102,
-      "char_delta": 1,
-      "corpus_chars": 196,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 197,
       "pdf_chars": 197,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-077",
@@ -1306,24 +1130,24 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 27,
-      "cosine": 0.999988,
+      "cosine": 1.0,
       "length_ratio": 1.0,
-      "char_delta": 2,
+      "char_delta": 0,
       "corpus_chars": 959,
       "pdf_chars": 959,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-081",
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 27,
-      "cosine": 0.99991,
+      "cosine": 1.0,
       "length_ratio": 1.0,
-      "char_delta": 4,
+      "char_delta": 0,
       "corpus_chars": 725,
       "pdf_chars": 725,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-082",
@@ -1438,12 +1262,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 31,
-      "cosine": 0.999766,
-      "length_ratio": 0.986357,
-      "char_delta": 18,
-      "corpus_chars": 733,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 723,
       "pdf_chars": 723,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-092",
@@ -1462,36 +1286,36 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 31,
-      "cosine": 0.997832,
-      "length_ratio": 0.957082,
-      "char_delta": 18,
-      "corpus_chars": 233,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 223,
       "pdf_chars": 223,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-094",
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 32,
-      "cosine": 0.998191,
-      "length_ratio": 0.997674,
-      "char_delta": 25,
-      "corpus_chars": 430,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 429,
       "pdf_chars": 429,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-095",
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 32,
-      "cosine": 0.998578,
-      "length_ratio": 0.965157,
-      "char_delta": 18,
-      "corpus_chars": 287,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 277,
       "pdf_chars": 277,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-096",
@@ -1726,12 +1550,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 36,
-      "cosine": 0.999987,
-      "length_ratio": 1.001541,
-      "char_delta": 1,
-      "corpus_chars": 649,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 650,
       "pdf_chars": 650,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-116",
@@ -1858,12 +1682,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 41,
-      "cosine": 0.999743,
+      "cosine": 1.0,
       "length_ratio": 1.0,
-      "char_delta": 2,
+      "char_delta": 0,
       "corpus_chars": 218,
       "pdf_chars": 218,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-127",
@@ -2158,12 +1982,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 47,
-      "cosine": 0.999978,
-      "length_ratio": 1.001866,
-      "char_delta": 1,
-      "corpus_chars": 536,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 537,
       "pdf_chars": 537,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-153",
@@ -2440,12 +2264,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 53,
-      "cosine": 0.999719,
+      "cosine": 1.0,
       "length_ratio": 1.0,
-      "char_delta": 2,
+      "char_delta": 0,
       "corpus_chars": 181,
       "pdf_chars": 181,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-177",
@@ -2464,12 +2288,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 53,
-      "cosine": 0.999343,
-      "length_ratio": 1.136555,
-      "char_delta": 65,
-      "corpus_chars": 476,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 541,
       "pdf_chars": 541,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-179",
@@ -2536,12 +2360,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 54,
-      "cosine": 0.999895,
-      "length_ratio": 1.006098,
-      "char_delta": 2,
-      "corpus_chars": 328,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 330,
       "pdf_chars": 330,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-185",
@@ -2992,12 +2816,12 @@
       "corpus_status": "in_force",
       "pdf_status": "in_force",
       "pdf_page": 65,
-      "cosine": 0.999894,
-      "length_ratio": 1.004329,
-      "char_delta": 1,
-      "corpus_chars": 231,
+      "cosine": 1.0,
+      "length_ratio": 1.0,
+      "char_delta": 0,
+      "corpus_chars": 232,
       "pdf_chars": 232,
-      "flagged": true
+      "flagged": false
     },
     {
       "article_id": "art-235",

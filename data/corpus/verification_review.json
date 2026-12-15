@@ -1,120 +1,32 @@
 {
   "articles": {
-    "art-002": {
-      "cause": "text_difference",
-      "note": "PDF defines الوزارة and الوزير as وزارة/وزير الموارد البشرية والتنمية الاجتماعية; corpus keeps وزارة العمل as BOE prints it, and no BOE note on this article renames the ministry. The PDF text also carries inline footnote markers 1-5."
-    },
     "art-015": {
       "cause": "extraction_damage",
       "note": "Same wording. PDF list items are numbered 4-8 instead of 1-5."
     },
-    "art-026": {
-      "cause": "text_difference",
-      "note": "Corpus ألا تقل نسبة العمال, PDF نسب. One-word variant."
-    },
-    "art-028": {
-      "cause": "text_difference",
-      "note": "PDF uses ذوي الإعاقة for both remaining المعوقين. The BOE م/44 note replaces only التي يشغلها المعوقون, which the manual override applies."
-    },
-    "art-039": {
-      "cause": "text_difference",
-      "note": "Corpus وزارة الموارد البشرية التنمية الاجتماعية (missing و in BOE), PDF والتنمية."
-    },
-    "art-043": {
-      "cause": "text_difference",
-      "note": "PDF adds النسبة التي تحدد بقرار من الوزير، ويدخل ضمن هذه النسبة العمال السعوديون after من عماله السعوديين. The BOE م/44 replacement text, which the corpus follows, does not have it. Check against the decree text."
-    },
-    "art-046": {
-      "cause": "text_difference",
-      "note": "PDF adds ومدة التدريب ومراحله المتتابعة والمهارة المستهدف اكتسابها منه after نوع المهنة المتعاقد للتدريب عليها. The BOE م/44 replacement text, which the corpus follows, does not have it. Check against the decree text."
-    },
-    "art-047": {
-      "cause": "text_difference",
-      "note": "Corpus عدد أو تنسبة (typo in BOE), PDF نسبة."
-    },
-    "art-055": {
-      "cause": "text_difference",
-      "note": "Corpus استمر طرفاه في تنفيذ, PDF تنفيذه."
-    },
-    "art-076": {
-      "cause": "text_difference",
-      "note": "Corpus المهلة المحدد (typo in BOE), PDF المحددة."
-    },
-    "art-080": {
-      "cause": "text_difference",
-      "note": "Spelling only: corpus مسؤول, PDF مسئول."
-    },
-    "art-081": {
-      "cause": "text_difference",
-      "note": "Spelling only: corpus المسؤول, PDF المسئول (twice)."
-    },
-    "art-091": {
-      "cause": "text_difference",
-      "note": "PDF reads المحكمة where the corpus has هيئة تسوية الخلافات العمالية. No BOE note on this article makes the change."
-    },
-    "art-093": {
-      "cause": "text_difference",
-      "note": "PDF reads المحكمة where the corpus has هيئة تسوية الخلافات العمالية. No BOE note on this article makes the change."
-    },
-    "art-094": {
-      "cause": "text_difference",
-      "note": "PDF reads المحكمة and للمحاكم العمالية where the corpus has هيئة تسوية الخلافات العمالية and للهيئة. No BOE note on this article makes the change."
-    },
-    "art-095": {
-      "cause": "text_difference",
-      "note": "PDF reads المحكمة where the corpus has هيئة تسوية الخلافات العمالية. No BOE note on this article makes the change."
-    },
     "art-097": {
       "cause": "text_difference",
-      "note": "Corpus توقيف, PDF توقف in one place."
-    },
-    "art-115": {
-      "cause": "text_difference",
-      "note": "Corpus تحدد مدتها بعد أيام الامتحان (typo in BOE, changes the meaning), PDF بعدد أيام."
-    },
-    "art-126": {
-      "cause": "text_difference",
-      "note": "Spelling only: corpus مسؤول, PDF مسئول."
-    },
-    "art-151": {
-      "cause": "text_difference",
-      "note": "Corpus تتطلب, PDF وتتطلب."
+      "note": "Corpus توقيف, PDF توقف. Not corrected: the article itself goes on to say مدة التوقيف أو الحجز, so توقيف (arrest) fits and the PDF reading looks like an HRSD typo. BOE kept."
     },
     "art-175": {
       "cause": "text_difference",
-      "note": "PDF spells سواء with an extra alef."
-    },
-    "art-176": {
-      "cause": "text_difference",
-      "note": "Corpus عند تأجير الرحلة, PDF تأخير. The next clause (أما إذا كان التأخير) shows تأخير is right: a BOE typo that changes the meaning."
-    },
-    "art-178": {
-      "cause": "text_difference",
-      "note": "Corpus والتدابير الواجب على صاحب العمل والراحة والإجازات drops words that BOE also lacks; PDF has اتخاذها للوقاية من الإصابات والأمراض المهنية والرعاية الصحية وساعات العمل before والراحة."
+      "note": "Corpus سواء, PDF سواءاً. Not corrected: سواء takes no added alef, so the PDF reading is an HRSD misspelling. BOE kept."
     },
     "art-181": {
       "cause": "extraction_damage",
       "note": "Same wording. PDF has a stray 0 glyph where punctuation belongs."
     },
-    "art-184": {
-      "cause": "text_difference",
-      "note": "PDF has an extra في."
-    },
     "art-198": {
       "cause": "text_difference",
-      "note": "Corpus للتحقق, PDF للتحقيق."
+      "note": "Corpus تحقيق لازم للتحقق, PDF تحقيق لازم للتحقيق. Not corrected: paragraph 2 is not part of the م/44 amendment in the gazette (https://www.uqn.gov.sa/details?p=25379 amends paragraph 1 only), and the PDF reading is redundant. BOE kept."
     },
     "art-201": {
       "cause": "extraction_damage",
       "note": "Same wording. PDF has a stray 0 glyph where punctuation belongs."
     },
-    "art-234": {
-      "cause": "text_difference",
-      "note": "Corpus اثني عشر شهاً (typo in BOE), PDF شهراً."
-    },
     "art-244": {
       "cause": "text_difference",
-      "note": "PDF reads بالمرسوم ذي الرقم without الملكي. Editorial."
+      "note": "PDF reads بالمرسوم ذي الرقم without الملكي. Not corrected: BOE gives the full name of the decree that issued the old law, and no correction category covers dropping a word. BOE kept."
     }
   }
 }

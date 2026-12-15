@@ -1,0 +1,218 @@
+[
+  {
+    "article_id": "art-002",
+    "find": "الوزارة: وزارة العمل.",
+    "replace": "الوزارة: وزارة الموارد البشرية والتنمية الاجتماعية.",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Ministry renamed; no BOE note on this article records it."
+  },
+  {
+    "article_id": "art-002",
+    "find": "الوزير: وزير العمل.",
+    "replace": "الوزير: وزير الموارد البشرية والتنمية الاجتماعية.",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Ministry renamed; no BOE note on this article records it."
+  },
+  {
+    "article_id": "art-026",
+    "find": "تقل نسبة العمال",
+    "replace": "تقل نسب العمال",
+    "category": "spelling",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Word form variant, same meaning."
+  },
+  {
+    "article_id": "art-028",
+    "find": "تشغيل المعوقين",
+    "replace": "تشغيل ذوي الإعاقة",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Law-wide term. The م/44 note replaces only التي يشغلها المعوقون."
+  },
+  {
+    "article_id": "art-028",
+    "find": "من المعوقين المؤهلين",
+    "replace": "من ذوي الإعاقة المؤهلين",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Law-wide term. The م/44 note replaces only التي يشغلها المعوقون."
+  },
+  {
+    "article_id": "art-039",
+    "find": "البشرية التنمية",
+    "replace": "البشرية والتنمية",
+    "category": "spelling",
+    "source": "https://www.uqn.gov.sa/details?p=25379",
+    "note": "BOE drops و in the ministry name. م/44 text; gazette and HRSD both read والتنمية. Retrieved 2026-12-15."
+  },
+  {
+    "article_id": "art-043",
+    "find": "من عماله السعوديين الذين",
+    "replace": "من عماله السعوديين النسبة التي تُحدد بقرار من الوزير، ويدخل ضمن هذه النسبة العمال السعوديون الذين",
+    "category": "decree_text",
+    "source": "https://www.uqn.gov.sa/details?p=25379",
+    "note": "م/44 text. Gazette (amendment text approved by م/44, decree at details?p=25378) matches HRSD; BOE note omits the clause. Retrieved 2026-12-15."
+  },
+  {
+    "article_id": "art-046",
+    "find": "للتدريب عليها، ومقدار",
+    "replace": "للتدريب عليها، ومدة التدريب ومراحله المتتابعة، والمهارة المستهدف اكتسابها منه، ومقدار",
+    "category": "decree_text",
+    "source": "https://www.uqn.gov.sa/details?p=25379",
+    "note": "م/44 text. Gazette (amendment text approved by م/44, decree at details?p=25378) matches HRSD; BOE note omits the clause. Retrieved 2026-12-15."
+  },
+  {
+    "article_id": "art-047",
+    "find": "أو تنسبة",
+    "replace": "أو نسبة",
+    "category": "spelling",
+    "source": "https://www.uqn.gov.sa/details?p=25379",
+    "note": "BOE typo. م/44 text; gazette and HRSD both read نسبة. Retrieved 2026-12-15."
+  },
+  {
+    "article_id": "art-055",
+    "find": "طرفاه في تنفيذ",
+    "replace": "طرفاه في تنفيذه",
+    "category": "spelling",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "BOE drops the pronoun suffix."
+  },
+  {
+    "article_id": "art-076",
+    "find": "المهلة المحدد للإشعار",
+    "replace": "المهلة المحددة للإشعار",
+    "category": "spelling",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "BOE typo: adjective must agree with المهلة."
+  },
+  {
+    "article_id": "art-080",
+    "find": "المدير المسؤول",
+    "replace": "المدير المسئول",
+    "category": "spelling",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Hamza seat variant."
+  },
+  {
+    "article_id": "art-081",
+    "find": "من المدير المسؤول اعتداء",
+    "replace": "من المدير المسئول اعتداء",
+    "category": "spelling",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Hamza seat variant."
+  },
+  {
+    "article_id": "art-081",
+    "find": "أو المدير المسؤول بمظاهر",
+    "replace": "أو المدير المسئول بمظاهر",
+    "category": "spelling",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Hamza seat variant."
+  },
+  {
+    "article_id": "art-091",
+    "find": "هيئة تسوية الخلافات العمالية",
+    "replace": "المحكمة العمالية",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Labor dispute bodies replaced by labor courts; no BOE note on this article records it."
+  },
+  {
+    "article_id": "art-093",
+    "find": "هيئة تسوية الخلافات العمالية",
+    "replace": "المحكمة العمالية",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Labor dispute bodies replaced by labor courts; no BOE note on this article records it."
+  },
+  {
+    "article_id": "art-094",
+    "find": "هيئة تسوية الخلافات العمالية",
+    "replace": "المحكمة العمالية",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Labor dispute bodies replaced by labor courts; no BOE note on this article records it."
+  },
+  {
+    "article_id": "art-094",
+    "find": "يجوز للهيئة المذكورة",
+    "replace": "يجوز للمحاكم العمالية المذكورة",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Labor dispute bodies replaced by labor courts; no BOE note on this article records it."
+  },
+  {
+    "article_id": "art-095",
+    "find": "هيئة تسوية الخلافات العمالية",
+    "replace": "المحكمة العمالية",
+    "category": "term_substitution",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Labor dispute bodies replaced by labor courts; no BOE note on this article records it."
+  },
+  {
+    "article_id": "art-115",
+    "find": "مدتها بعد أيام",
+    "replace": "مدتها بعدد أيام",
+    "category": "meaning_typo",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "BOE بعد (after) for بعدد (by the number of) changes the meaning."
+  },
+  {
+    "article_id": "art-126",
+    "find": "العمل مسؤول عن",
+    "replace": "العمل مسئول عن",
+    "category": "spelling",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "Hamza seat variant."
+  },
+  {
+    "article_id": "art-151",
+    "find": "الإعاقة تتطلب",
+    "replace": "الإعاقة وتتطلب",
+    "category": "decree_text",
+    "source": "https://www.uqn.gov.sa/details?p=25379",
+    "note": "م/44 text. Gazette reads وتتطلب as HRSD does; BOE drops و. Retrieved 2026-12-15."
+  },
+  {
+    "article_id": "art-176",
+    "find": "عند تأجير الرحلة",
+    "replace": "عند تأخير الرحلة",
+    "category": "meaning_typo",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "BOE تأجير (hiring out) for تأخير (delay); the next clause (أما إذا كان التأخير) confirms تأخير."
+  },
+  {
+    "article_id": "art-178",
+    "find": "العقد والتزاماتها،",
+    "replace": "العقد والتزاماتهما،",
+    "category": "spelling",
+    "source": "https://www.uqn.gov.sa/details?p=25379",
+    "note": "Dual pronoun for طرفي العقد. م/44 text; gazette and HRSD both read والتزاماتهما. Retrieved 2026-12-15."
+  },
+  {
+    "article_id": "art-178",
+    "find": "صاحب العمل والراحة",
+    "replace": "صاحب العمل اتخاذها للوقاية من الإصابات والأمراض المهنية، والرعاية الصحية، وساعات العمل والراحة",
+    "category": "missing_words",
+    "source": "https://www.uqn.gov.sa/details?p=25379",
+    "note": "BOE drops words. م/44 text; gazette and HRSD both have them. Retrieved 2026-12-15."
+  },
+  {
+    "article_id": "art-184",
+    "find": "نص عليه العقد",
+    "replace": "نص عليه في العقد",
+    "category": "missing_words",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "BOE drops في."
+  },
+  {
+    "article_id": "art-234",
+    "find": "عشر شهاً",
+    "replace": "عشر شهراً",
+    "category": "spelling",
+    "source": "hrsd-labor-law-consolidated",
+    "note": "BOE typo."
+  }
+]
