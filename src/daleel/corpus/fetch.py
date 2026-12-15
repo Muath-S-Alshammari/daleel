@@ -178,10 +178,23 @@ def write_manifest(entries: Sequence[dict[str, Any]], path: Path) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+def check_file(entry: dict[str, Any], file: Path) -> str | None:
+    if not file.is_file():
+        return f"{entry['id']}: file missing: {file}"
+    content = file.read_bytes()
+    if sha256_hex(content) != entry["sha256"] or len(content) != entry["bytes"]:
+        return f"{entry['id']}: sha256 mismatch: {file}"
+    return None
+
+
+def load_manifest(path: Path) -> list[dict[str, Any]]:
+    return json.loads(path.read_text(encoding="utf-8"))["sources"]
+
+
 def verify(path: Path, target_dir: Path, sources: Sequence[Source] = SOURCES) -> list[str]:
     if not path.is_file():
         return [f"manifest not found: {path}"]
-    entries = json.loads(path.read_text(encoding="utf-8"))["sources"]
+    entries = load_manifest(path)
     filenames = {source.id: source.filename for source in sources}
 
     problems = []
@@ -192,13 +205,9 @@ def verify(path: Path, target_dir: Path, sources: Sequence[Source] = SOURCES) ->
         if sid not in filenames:
             problems.append(f"{sid}: not a known source")
             continue
-        file = target_dir / filenames[sid]
-        if not file.is_file():
-            problems.append(f"{sid}: file missing: {file}")
-            continue
-        content = file.read_bytes()
-        if sha256_hex(content) != entry["sha256"] or len(content) != entry["bytes"]:
-            problems.append(f"{sid}: sha256 mismatch: {file}")
+        problem = check_file(entry, target_dir / filenames[sid])
+        if problem:
+            problems.append(problem)
     return problems
 
 
