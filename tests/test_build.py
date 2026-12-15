@@ -73,8 +73,13 @@ def added_bis_block(number: int, text: str) -> dict:
     }
 
 
-def run_build(records: list, renumbering: dict | None = None, overrides: dict | None = None):
-    return build.build(records, renumbering or NO_RENUMBERING, overrides or {})
+def run_build(
+    records: list,
+    renumbering: dict | None = None,
+    overrides: dict | None = None,
+    corrections: list | None = None,
+):
+    return build.build(records, renumbering or NO_RENUMBERING, overrides or {}, corrections or [])
 
 
 def by_id(result: build.Result) -> dict:
@@ -309,6 +314,83 @@ def test_amendment_phrase_in_override_fails_the_build() -> None:
         run_build([original(1, [partial("م/44")])], overrides={"art-001": override})
 
 
+def correction(find: str, replace: str, article_id: str = "art-001", **fields: str) -> dict:
+    return {
+        "article_id": article_id,
+        "find": find,
+        "replace": replace,
+        "category": "spelling",
+        "source": "hrsd-labor-law-consolidated",
+        "note": "x",
+    } | fields
+
+
+def test_correction_applies_exactly_once() -> None:
+    records = [original(1, text="المدير المسؤول عن العمل")]
+    [record] = run_build(records, corrections=[correction("المسؤول", "المسئول")]).records
+    assert record["text"] == "المدير المسئول عن العمل"
+    assert record["basis"] == "original"
+    assert record["reference_corrections"] == [
+        {"category": "spelling", "source": "hrsd-labor-law-consolidated"}
+    ]
+
+
+def test_uncorrected_record_has_empty_corrections() -> None:
+    [record] = run_build([original(1)]).records
+    assert record["reference_corrections"] == []
+
+
+@pytest.mark.parametrize(("text", "count"), [("نص آخر", 0), ("العمل ثم العمل", 2)])
+def test_correction_find_must_match_once(text: str, count: int) -> None:
+    with pytest.raises(BuildError, match=f"find matches {count} times, expected 1"):
+        run_build([original(1, text=text)], corrections=[correction("العمل", "الشغل")])
+
+
+def test_corrections_apply_after_overrides() -> None:
+    override = {"text": "نص بعد المراجعة", "decrees": ["م/44"], "reviewer_note": "x"}
+    records = [original(1, [partial("م/44")], text="نص قبل المراجعة")]
+    overrides = {"art-001": override}
+    [record] = run_build(
+        records, overrides=overrides, corrections=[correction("بعد", "عقب")]
+    ).records
+    assert (record["text"], record["basis"]) == ("نص عقب المراجعة", "manual_override")
+    with pytest.raises(BuildError, match="find matches 0 times"):
+        run_build(records, overrides=overrides, corrections=[correction("قبل", "عقب")])
+
+
+def test_corrections_apply_in_order() -> None:
+    fixes = [correction("نص المادة", "نص البند"), correction("البند 1", "البند الأول")]
+    [record] = run_build([original(1)], corrections=fixes).records
+    assert record["text"] == "نص البند الأول"
+    assert len(record["reference_corrections"]) == 2
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ({"category": "editorial"}, "category must be one of"),
+        ({"source": "https://example.com/law"}, "source must be one of"),
+        ({"article_id": "art-009"}, "unknown article art-009"),
+        ({"note": None}, "all fields must be strings"),
+    ],
+)
+def test_invalid_correction_fails(fields: dict, message: str) -> None:
+    with pytest.raises(BuildError, match=message):
+        run_build([original(1)], corrections=[correction("نص", "متن", **fields)])
+
+
+def test_gazette_source_accepted() -> None:
+    source = "https://www.uqn.gov.sa/details?p=1"
+    fix = correction("نص", "متن", category="decree_text", source=source)
+    [record] = run_build([original(1)], corrections=[fix]).records
+    assert record["reference_corrections"] == [{"category": "decree_text", "source": source}]
+
+
+def test_correction_on_repealed_article_fails() -> None:
+    with pytest.raises(BuildError, match="find matches 0 times"):
+        run_build([original(1, [repeal("م/44")])], corrections=[correction("نص", "متن")])
+
+
 COMMITTED = build.Paths(Path(__file__).parents[1] / "data")
 
 
@@ -332,15 +414,19 @@ def test_committed_corpus_is_reproducible() -> None:
         records,
         json.loads(COMMITTED.renumbering.read_text(encoding="utf-8")),
         json.loads(COMMITTED.overrides.read_text(encoding="utf-8")),
+        json.loads(COMMITTED.corrections.read_text(encoding="utf-8")),
     )
     assert build.corpus_bytes(result.records) == COMMITTED.corpus.read_bytes()
 
 
-def write_amendments(data_dir: Path, renumbering: dict, overrides: dict) -> build.Paths:
+def write_amendments(
+    data_dir: Path, renumbering: dict, overrides: dict, corrections: list | None = None
+) -> build.Paths:
     paths = build.Paths(data_dir)
     paths.renumbering.parent.mkdir(parents=True)
     paths.renumbering.write_text(json.dumps(renumbering, ensure_ascii=False), encoding="utf-8")
     paths.overrides.write_text(json.dumps(overrides), encoding="utf-8")
+    paths.corrections.write_text(json.dumps(corrections or [], ensure_ascii=False), "utf-8")
     return paths
 
 
@@ -368,3 +454,35 @@ def test_default_build_writes_corpus_and_meta(tmp_path: Path) -> None:
     lines = corpus.decode("utf-8").splitlines()
     assert [json.loads(line)["article_id"] for line in lines] == ["art-001", "art-002"]
     assert build.run(paths, records, strict=True) == 1
+
+
+def test_meta_counts_reference_corrections(tmp_path: Path) -> None:
+    fixes = [
+        correction("نص المادة", "متن المادة"),
+        correction("المادة 2", "المادة الثانية", "art-002"),
+    ]
+    paths = write_amendments(tmp_path, NO_RENUMBERING, {}, fixes)
+    assert build.run(paths, [original(1), original(2)], strict=True) == 0
+    meta = json.loads(paths.meta.read_text(encoding="utf-8"))
+    assert meta["reference_corrections"] == {
+        "applied": 2,
+        "articles": 2,
+        "by_category": {
+            "meaning_typo": 0,
+            "missing_words": 0,
+            "term_substitution": 0,
+            "spelling": 2,
+            "decree_text": 0,
+        },
+        "by_source": {"hrsd-labor-law-consolidated": 2},
+    }
+    assert (
+        meta["reference_corrections_sha256"]
+        == hashlib.sha256(paths.corrections.read_bytes()).hexdigest()
+    )
+
+
+def test_bad_correction_blocks_the_build(tmp_path: Path) -> None:
+    paths = write_amendments(tmp_path, NO_RENUMBERING, {}, [correction("غائب", "x")])
+    assert build.run(paths, [original(1)], strict=False) == 1
+    assert not paths.corpus.exists()
