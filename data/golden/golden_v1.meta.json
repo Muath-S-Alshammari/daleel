@@ -1,0 +1,20 @@
+{
+  "golden": "golden_v1.jsonl",
+  "golden_sha256": "696f64e5b3114c2753e03bae2a23ba558567c2484e732088952b8f9cc8cb0c24",
+  "lines": 97,
+  "counts": {
+    "total": 97,
+    "answerable": 77,
+    "unanswerable": 20,
+    "unanswerable_by_reason": {
+      "near_miss": 9,
+      "not_in_corpus": 5,
+      "repealed": 2,
+      "out_of_scope": 1,
+      "out_of_domain": 3
+    },
+    "amended": 47,
+    "twin": 71
+  },
+  "labor_law_sha256": "09610d979cde3c7364ec727b30c7d362b141733420d710bf63c566a9ccce159b"
+}
