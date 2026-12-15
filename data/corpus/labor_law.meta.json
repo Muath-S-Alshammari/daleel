@@ -2,43 +2,20 @@
   "source_id": "boe-labor-law",
   "source_content_sha256": "71a3c32834d87d7480477dcc7349e1db13318f08e696c68a1098f7b56131bec2",
   "renumbering_sha256": "c9f06fec563512ffc77698af78b56097cd543a763760af1ffd03ac60cc944f29",
-  "manual_overrides_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "manual_overrides_sha256": "42e032c2e7564a05ea708a133e5e21474e375c0b57caa009505971c2781962c1",
   "records": 240,
   "by_status": {
-    "in_force": 189,
+    "in_force": 211,
     "repealed": 29,
-    "needs_review": 22
+    "needs_review": 0
   },
   "by_basis": {
-    "original": 185,
-    "auto_replacement": 48,
+    "original": 166,
+    "auto_replacement": 45,
     "added": 7,
-    "manual_override": 0
+    "manual_override": 22
   },
-  "needs_review": [
-    "art-002",
-    "art-012",
-    "art-013",
-    "art-022",
-    "art-023",
-    "art-024",
-    "art-025",
-    "art-027",
-    "art-028",
-    "art-031",
-    "art-039",
-    "art-040",
-    "art-048",
-    "art-052",
-    "art-061",
-    "art-074",
-    "art-078",
-    "art-107",
-    "art-198",
-    "art-199",
-    "art-229",
-    "art-230"
-  ],
+  "needs_review": [],
   "absorbed": [
     "art-014",
     "art-152",
@@ -53,5 +30,5 @@
     "art-239",
     "art-241"
   ],
-  "labor_law_sha256": "cd0061efeae57985f75d56afc48c6d2c72d1d85087474da3e65cb26da3c1e3de"
+  "labor_law_sha256": "4856898cfcb641c03699fd58e9bde791e210c480c895f10dfc8c7bb6476aa92b"
 }
