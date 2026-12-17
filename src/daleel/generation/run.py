@@ -1,7 +1,11 @@
-"""Run retrieval and generation for golden questions and print one JSON line per question.
+"""Run retrieval and generation for dev or golden questions and print one JSON line per question.
 
-uv run --group llm python -m daleel.generation.run q001 q078   needs CUDA; writes nothing except
+uv run --group llm python -m daleel.generation.run d001 d020   needs CUDA; writes nothing except
                                                                the embedding cache
+uv run --group llm python -m daleel.generation.run --set golden q001
+
+The default set is dev, where prompt and evidence-gate decisions are tuned. The golden set is
+run once at the end and only when named with --set golden.
 
 Questions are retrieved first and the encoder is freed before the language model loads, so only
 one model is on the GPU at a time. --exclude removes articles from the index for every question.
@@ -18,7 +22,7 @@ from pathlib import Path
 from daleel.corpus import fetch
 from daleel.eval import retrieval
 from daleel.eval.compare import DEFAULT_CACHE, GENERATION_K, SELECTED, cache_path
-from daleel.eval.golden import GoldenError
+from daleel.eval.golden import DEV, SETS, GoldenError, QuestionSet
 from daleel.generation.citations import label_index
 from daleel.generation.llm import DEFAULT_MODEL, MODELS_BY_ID
 from daleel.generation.pipeline import answer, build_index, retrieve, selected_retriever
@@ -34,16 +38,17 @@ def run(
     question_ids: Sequence[str],
     model_id: str,
     exclude: Sequence[str],
+    qset: QuestionSet = DEV,
 ) -> int:
     try:
-        inputs = retrieval.load_inputs(data_dir)
+        inputs = retrieval.load_inputs(data_dir, qset)
     except (GoldenError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     by_id = {q.id: q for q in inputs.records}
     unknown = [qid for qid in question_ids if qid not in by_id]
     if unknown:
-        print(f"error: unknown question ids {unknown}", file=sys.stderr)
+        print(f"error: unknown question ids {unknown} in {qset.name}", file=sys.stderr)
         return 1
     questions = [by_id[qid] for qid in question_ids]
     corpus = inputs.corpus
@@ -79,6 +84,7 @@ def run(
     for q, q_hits in zip(questions, hits, strict=True):
         articles = [corpus[h.article_id] for h in q_hits]
         record = {
+            "set": qset.name,
             "id": q.id,
             "type": q.type,
             "question": q.question,
@@ -101,6 +107,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("question_ids", nargs="+", metavar="ID")
+    parser.add_argument("--set", choices=list(SETS), default=DEV.folder, dest="qset")
     parser.add_argument("--model", choices=list(MODELS_BY_ID), default=DEFAULT_MODEL)
     parser.add_argument("--exclude", nargs="*", default=[], metavar="ARTICLE_ID")
     parser.add_argument("--data-dir", type=Path, default=fetch.DEFAULT_DATA_DIR)
@@ -108,7 +115,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    return run(args.data_dir, args.cache_dir, args.question_ids, args.model, args.exclude)
+    return run(
+        args.data_dir,
+        args.cache_dir,
+        args.question_ids,
+        args.model,
+        args.exclude,
+        SETS[args.qset],
+    )
 
 
 if __name__ == "__main__":
