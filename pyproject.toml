@@ -25,6 +25,16 @@ embed = [
     "sentence-transformers>=5.4.0",
     "torch>=2.15.0",
 ]
+# 4-bit generation on top of the embed group; versions from the generation smoke test.
+# uv sync --group dev --group llm
+llm = [
+    { include-group = "embed" },
+    "accelerate==1.16.0",
+    "bitsandbytes==0.51.0",
+    "protobuf==7.37.0",
+    "sentencepiece==0.2.3",
+    "transformers==5.27.1",
+]
 
 # PyTorch publishes no CUDA wheels for macOS, so macOS falls back to PyPI.
 [tool.uv.sources]

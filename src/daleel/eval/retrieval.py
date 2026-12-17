@@ -181,10 +181,14 @@ class Inputs:
     questions: list[Question]
     corpus: dict[str, dict[str, Any]]
     corpus_sha256: str
+    records: list[Question]
 
 
 def load_inputs(data_dir: Path, name: str = golden.NAME) -> Inputs:
-    """Frozen-checked answerable questions and the validated corpus; raises GoldenError/OSError."""
+    """Frozen-checked golden records, their answerable subset and the validated corpus.
+
+    Raises GoldenError or OSError.
+    """
     paths = golden.Paths(data_dir, name)
     golden_sha = golden.sha256_hex(paths.golden.read_bytes())
     golden.check_frozen(json.loads(paths.meta.read_text(encoding="utf-8")), golden_sha)
@@ -192,7 +196,7 @@ def load_inputs(data_dir: Path, name: str = golden.NAME) -> Inputs:
     corpus, corpus_sha = golden.load_corpus(build.Paths(data_dir))
     golden.validate(records, corpus)
     questions = [q for q in records if q.type == golden.ANSWERABLE]
-    return Inputs(paths.golden, golden_sha, questions, corpus, corpus_sha)
+    return Inputs(paths.golden, golden_sha, questions, corpus, corpus_sha, records)
 
 
 def run(data_dir: Path, output: Path, name: str = golden.NAME) -> int:

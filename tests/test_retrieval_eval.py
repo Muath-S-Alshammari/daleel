@@ -10,6 +10,14 @@ DATA = Path(__file__).parents[1] / "data"
 RANKS = [1, 2, 4, 7, 11, None]
 
 
+def test_load_inputs_scores_only_answerable_questions() -> None:
+    inputs = retrieval.load_inputs(DATA)
+    assert len(inputs.records) == 97
+    assert len(inputs.questions) == 77
+    assert all(q.type == "answerable" for q in inputs.questions)
+    assert inputs.questions == [q for q in inputs.records if q.type == "answerable"]
+
+
 def question(qid: str, text: str, gold: str, amended: bool) -> Question:
     return Question(
         line=1,

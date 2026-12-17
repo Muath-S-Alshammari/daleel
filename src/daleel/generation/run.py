@@ -1,0 +1,115 @@
+"""Run retrieval and generation for golden questions and print one JSON line per question.
+
+uv run --group llm python -m daleel.generation.run q001 q078   needs CUDA; writes nothing except
+                                                               the embedding cache
+
+Questions are retrieved first and the encoder is freed before the language model loads, so only
+one model is on the GPU at a time. --exclude removes articles from the index for every question.
+"""
+
+import argparse
+import gc
+import json
+import sys
+import time
+from collections.abc import Sequence
+from pathlib import Path
+
+from daleel.corpus import fetch
+from daleel.eval import retrieval
+from daleel.eval.compare import DEFAULT_CACHE, GENERATION_K, SELECTED, cache_path
+from daleel.eval.golden import GoldenError
+from daleel.generation.citations import label_index
+from daleel.generation.llm import DEFAULT_MODEL, MODELS_BY_ID
+from daleel.generation.pipeline import answer, build_index, retrieve, selected_retriever
+
+
+def log(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+def run(
+    data_dir: Path,
+    cache_dir: Path,
+    question_ids: Sequence[str],
+    model_id: str,
+    exclude: Sequence[str],
+) -> int:
+    try:
+        inputs = retrieval.load_inputs(data_dir)
+    except (GoldenError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    by_id = {q.id: q for q in inputs.records}
+    unknown = [qid for qid in question_ids if qid not in by_id]
+    if unknown:
+        print(f"error: unknown question ids {unknown}", file=sys.stderr)
+        return 1
+    questions = [by_id[qid] for qid in question_ids]
+    corpus = inputs.corpus
+
+    import torch
+
+    if not torch.cuda.is_available():
+        print("error: CUDA is not available", file=sys.stderr)
+        return 1
+
+    from daleel.generation.llm import HFGenerator
+    from daleel.retrieval.encoders import SentenceTransformerEncoder
+
+    spec, chunk_tokens = selected_retriever()
+    encoder = SentenceTransformerEncoder(spec)
+    cache = cache_path(cache_dir, spec, chunk_tokens, inputs.corpus_sha256)
+    try:
+        index = build_index(corpus.values(), encoder, exclude=set(exclude), cache=cache)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    hits = retrieve(index, [q.question for q in questions], GENERATION_K)
+    log(f"retrieved with {SELECTED}, top {GENERATION_K}, excluding {sorted(exclude)}")
+    del encoder, index
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    start = time.perf_counter()
+    generator = HFGenerator(MODELS_BY_ID[model_id])
+    info = generator.info()
+    log(f"loaded {model_id}@{info['revision']} in {time.perf_counter() - start:.1f}s")
+    labels = label_index(corpus.values())
+    for q, q_hits in zip(questions, hits, strict=True):
+        articles = [corpus[h.article_id] for h in q_hits]
+        record = {
+            "id": q.id,
+            "type": q.type,
+            "question": q.question,
+            "gold_articles": list(q.gold_articles),
+            "model": info["model_id"],
+            "revision": info["revision"],
+            "retriever": SELECTED,
+            "exclude": sorted(exclude),
+            "retrieved": [{"article_id": h.article_id, "score": round(h.score, 6)} for h in q_hits],
+            **answer(q.question, articles, generator, labels),
+        }
+        print(json.dumps(record, ensure_ascii=False), flush=True)
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="python -m daleel.generation.run",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("question_ids", nargs="+", metavar="ID")
+    parser.add_argument("--model", choices=list(MODELS_BY_ID), default=DEFAULT_MODEL)
+    parser.add_argument("--exclude", nargs="*", default=[], metavar="ARTICLE_ID")
+    parser.add_argument("--data-dir", type=Path, default=fetch.DEFAULT_DATA_DIR)
+    parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
+    args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    return run(args.data_dir, args.cache_dir, args.question_ids, args.model, args.exclude)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
