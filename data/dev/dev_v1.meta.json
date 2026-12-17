@@ -1,0 +1,20 @@
+{
+  "dev": "dev_v1.jsonl",
+  "dev_sha256": "008b8ffaa568c0b0c1280fc5201ac7345b473a3536bb489046fad23977ace380",
+  "lines": 27,
+  "counts": {
+    "total": 27,
+    "answerable": 19,
+    "unanswerable": 8,
+    "unanswerable_by_reason": {
+      "near_miss": 5,
+      "not_in_corpus": 1,
+      "repealed": 1,
+      "out_of_scope": 0,
+      "out_of_domain": 1
+    },
+    "amended": 6,
+    "twin": 19
+  },
+  "labor_law_sha256": "09610d979cde3c7364ec727b30c7d362b141733420d710bf63c566a9ccce159b"
+}

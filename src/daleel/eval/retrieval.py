@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import daleel
-from daleel.corpus import build, fetch
+from daleel.corpus import fetch
 from daleel.eval import golden
 from daleel.eval.golden import GoldenError, Question
 from daleel.retrieval.bm25 import CONFIGS, BM25Index, Config
@@ -176,40 +176,36 @@ def missed_lines(
 
 @dataclass(frozen=True)
 class Inputs:
-    golden: Path
-    golden_sha256: str
+    path: Path
+    sha256: str
     questions: list[Question]
     corpus: dict[str, dict[str, Any]]
     corpus_sha256: str
     records: list[Question]
 
 
-def load_inputs(data_dir: Path, name: str = golden.NAME) -> Inputs:
-    """Frozen-checked golden records, their answerable subset and the validated corpus.
+def load_inputs(data_dir: Path, qset: golden.QuestionSet = golden.GOLDEN) -> Inputs:
+    """Frozen-checked records of a question set, their answerable subset and the corpus.
 
     Raises GoldenError or OSError.
     """
-    paths = golden.Paths(data_dir, name)
-    golden_sha = golden.sha256_hex(paths.golden.read_bytes())
-    golden.check_frozen(json.loads(paths.meta.read_text(encoding="utf-8")), golden_sha)
-    records = golden.load_golden(paths.golden)
-    corpus, corpus_sha = golden.load_corpus(build.Paths(data_dir))
-    golden.validate(records, corpus)
+    records, sha, corpus, corpus_sha = golden.load_checked(data_dir, qset)
     questions = [q for q in records if q.type == golden.ANSWERABLE]
-    return Inputs(paths.golden, golden_sha, questions, corpus, corpus_sha, records)
+    path = golden.Paths(data_dir, qset).questions
+    return Inputs(path, sha, questions, corpus, corpus_sha, records)
 
 
-def run(data_dir: Path, output: Path, name: str = golden.NAME) -> int:
+def run(data_dir: Path, output: Path) -> int:
     try:
-        inputs = load_inputs(data_dir, name)
+        inputs = load_inputs(data_dir)
     except (GoldenError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
     questions, corpus = inputs.questions, inputs.corpus
     report = {
-        "golden": inputs.golden.name,
-        "golden_sha256": inputs.golden_sha256,
+        "golden": inputs.path.name,
+        "golden_sha256": inputs.sha256,
         "labor_law_sha256": inputs.corpus_sha256,
         "versions": {
             "python": platform.python_version(),

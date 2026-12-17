@@ -9,7 +9,7 @@ from daleel.eval import golden
 from daleel.eval.golden import GoldenError
 
 DATA = Path(__file__).parents[1] / "data"
-COMMITTED = golden.Paths(DATA)
+SETS = [golden.GOLDEN, golden.DEV]
 
 CORPUS = {
     "art-001": {
@@ -65,6 +65,10 @@ def unanswerable(i: int, **fields) -> dict:
         "reason": "near_miss",
         "note": "x",
     } | fields
+
+
+def dev(row: dict) -> dict:
+    return row | {"id": "d" + row["id"][1:]}
 
 
 def parse(rows: list[dict]) -> list[golden.Question]:
@@ -159,53 +163,110 @@ def test_counts() -> None:
     assert c["unanswerable_by_reason"]["repealed"] == 1
 
 
-def write_fixture(data_dir: Path, rows: list[dict]) -> golden.Paths:
-    paths = golden.Paths(data_dir, "golden_test")
+def test_dev_ids_use_d_prefix() -> None:
+    assert golden.problems(parse([dev(answerable(1))]), CORPUS, prefix="d") == []
+    found = golden.problems(parse([answerable(1)]), CORPUS, prefix="d")
+    assert found == ["line 1: id q001 is out of sequence, expected d001"]
+
+
+def test_leakage_shared_gold_article() -> None:
+    golden_rows = [answerable(1, question="x")]
+    found = golden.leakage_problems(parse([dev(answerable(1))]), parse(golden_rows))
+    assert found == ["d001: gold article art-001 is also gold in q001"]
+
+
+def test_leakage_same_question_after_normalization() -> None:
+    dev_rows = [dev(unanswerable(1, question="كم مدة  التجربة؟"))]
+    golden_rows = [unanswerable(1, question="كم مده التجربه؟")]
+    found = golden.leakage_problems(parse(dev_rows), parse(golden_rows))
+    assert found == ["d001: same question as q001"]
+
+
+def test_no_leakage() -> None:
+    amended = answerable(1, gold_articles=["art-002"], amended=True, key_facts=[], question="ب")
+    assert golden.leakage_problems(parse([dev(amended)]), parse([answerable(1)])) == []
+
+
+def write_fixture(
+    data_dir: Path, rows: list[dict], qset: golden.QuestionSet = golden.GOLDEN
+) -> golden.Paths:
+    paths = golden.Paths(data_dir, qset)
     corpus = build.Paths(data_dir)
-    paths.golden.parent.mkdir(parents=True)
-    corpus.corpus.parent.mkdir(parents=True)
+    paths.questions.parent.mkdir(parents=True)
     lines = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
-    paths.golden.write_bytes(lines.encode("utf-8"))
-    corpus_lines = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in CORPUS.values())
-    corpus.corpus.write_bytes(corpus_lines.encode("utf-8"))
-    digest = hashlib.sha256(corpus.corpus.read_bytes()).hexdigest()
-    corpus.meta.write_text(json.dumps({"labor_law_sha256": digest}), encoding="utf-8")
+    paths.questions.write_bytes(lines.encode("utf-8"))
+    if not corpus.corpus.exists():
+        corpus.corpus.parent.mkdir(parents=True)
+        corpus_lines = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in CORPUS.values())
+        corpus.corpus.write_bytes(corpus_lines.encode("utf-8"))
+        digest = hashlib.sha256(corpus.corpus.read_bytes()).hexdigest()
+        corpus.meta.write_text(json.dumps({"labor_law_sha256": digest}), encoding="utf-8")
     return paths
 
 
 def test_freeze_then_check_then_refuse_change(tmp_path: Path) -> None:
     paths = write_fixture(tmp_path, [answerable(1), unanswerable(2)])
-    assert golden.run(tmp_path, freeze=False, review=False, name="golden_test") == 1
-    assert golden.run(tmp_path, freeze=True, review=True, name="golden_test") == 0
+    assert golden.run(tmp_path, freeze=False, review=False) == 1
+    assert golden.run(tmp_path, freeze=True, review=True) == 0
     meta = json.loads(paths.meta.read_text(encoding="utf-8"))
-    assert meta["golden_sha256"] == hashlib.sha256(paths.golden.read_bytes()).hexdigest()
+    assert meta["golden_sha256"] == hashlib.sha256(paths.questions.read_bytes()).hexdigest()
     review = paths.review.read_text(encoding="utf-8")
     assert "### q001" in review and "مائة وثمانين" in review and "near_miss" in review
-    assert golden.run(tmp_path, freeze=False, review=False, name="golden_test") == 0
+    assert golden.run(tmp_path, freeze=False, review=False) == 0
 
-    paths.golden.write_bytes(paths.golden.read_bytes() + b"\n")
-    assert golden.run(tmp_path, freeze=True, review=False, name="golden_test") == 1
+    paths.questions.write_bytes(paths.questions.read_bytes() + b"\n")
+    assert golden.run(tmp_path, freeze=True, review=False) == 1
     assert json.loads(paths.meta.read_text(encoding="utf-8")) == meta
 
 
 def test_invalid_golden_is_not_frozen(tmp_path: Path) -> None:
     paths = write_fixture(tmp_path, [answerable(1, gold_articles=["art-003"])])
-    assert golden.run(tmp_path, freeze=True, review=False, name="golden_test") == 1
+    assert golden.run(tmp_path, freeze=True, review=False) == 1
     assert not paths.meta.exists()
 
 
-def test_committed_golden_matches_meta() -> None:
-    meta = json.loads(COMMITTED.meta.read_text(encoding="utf-8"))
-    data = COMMITTED.golden.read_bytes()
+def test_dev_freeze_and_leakage(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write_fixture(tmp_path, [answerable(1), unanswerable(2)])
+    assert golden.run(tmp_path, freeze=True, review=False) == 0
+    amended = answerable(1, gold_articles=["art-002"], amended=True, key_facts=[], question="ب")
+    paths = write_fixture(tmp_path, [dev(amended)], golden.DEV)
+    assert golden.run(tmp_path, freeze=True, review=True, qset=golden.DEV) == 0
+    meta = json.loads(paths.meta.read_text(encoding="utf-8"))
+    assert meta["dev"] == "dev_v1.jsonl"
+    assert meta["dev_sha256"] == hashlib.sha256(paths.questions.read_bytes()).hexdigest()
+    assert "### d001" in paths.review.read_text(encoding="utf-8")
+
+    paths.meta.unlink()
+    paths.questions.write_bytes(json.dumps(dev(answerable(1, question="ب"))).encode() + b"\n")
+    assert golden.run(tmp_path, freeze=True, review=False, qset=golden.DEV) == 1
+    assert not paths.meta.exists()
+    assert "art-001 is also gold in q001" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("qset", SETS, ids=lambda s: s.folder)
+def test_committed_set_matches_meta(qset: golden.QuestionSet) -> None:
+    paths = golden.Paths(DATA, qset)
+    meta = json.loads(paths.meta.read_text(encoding="utf-8"))
+    data = paths.questions.read_bytes()
     assert b"\r" not in data
-    assert meta["golden_sha256"] == hashlib.sha256(data).hexdigest()
+    assert meta[qset.folder] == paths.questions.name
+    assert meta[f"{qset.folder}_sha256"] == hashlib.sha256(data).hexdigest()
     assert meta["lines"] == len(data.decode("utf-8").splitlines())
 
 
-def test_committed_golden_validates_against_committed_corpus() -> None:
-    records = golden.load_golden(COMMITTED.golden)
-    corpus, corpus_sha = golden.load_corpus(build.Paths(DATA))
-    golden.validate(records, corpus)
-    meta = json.loads(COMMITTED.meta.read_text(encoding="utf-8"))
+@pytest.mark.parametrize("qset", SETS, ids=lambda s: s.folder)
+def test_committed_set_validates_against_committed_corpus(qset: golden.QuestionSet) -> None:
+    records, _, _, corpus_sha = golden.load_checked(DATA, qset)
+    meta = json.loads(golden.Paths(DATA, qset).meta.read_text(encoding="utf-8"))
     assert meta["labor_law_sha256"] == corpus_sha
     assert meta["counts"] == golden.counts(records)
+    assert all(q.id.startswith(qset.prefix) for q in records)
+
+
+def test_committed_dev_does_not_leak_golden() -> None:
+    dev_records = golden.load_golden(golden.Paths(DATA, golden.DEV).questions)
+    golden_records = golden.load_golden(golden.Paths(DATA, golden.GOLDEN).questions)
+    dev_articles = {a for q in dev_records for a in q.gold_articles}
+    golden_articles = {a for q in golden_records for a in q.gold_articles}
+    assert dev_articles and not dev_articles & golden_articles
+    assert golden.leakage_problems(dev_records, golden_records) == []

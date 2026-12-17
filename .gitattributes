@@ -1,3 +1,4 @@
 data/corpus/* text eol=lf
 data/amendments/*.json text eol=lf
 data/golden/* text eol=lf
+data/dev/* text eol=lf

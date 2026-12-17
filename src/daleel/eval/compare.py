@@ -282,8 +282,8 @@ def run(
         questions, rankings, [c.name for c in BM25_CONFIGS], [e["name"] for e in dense_entries]
     )
     report = {
-        "golden": inputs.golden.name,
-        "golden_sha256": inputs.golden_sha256,
+        "golden": inputs.path.name,
+        "golden_sha256": inputs.sha256,
         "labor_law_sha256": inputs.corpus_sha256,
         "versions": versions(),
         "ks": list(KS),

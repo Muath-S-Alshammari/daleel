@@ -1,8 +1,12 @@
-"""Load, validate and freeze the golden question set, and write its Arabic review sheet.
+"""Load, validate and freeze the golden and dev question sets, and write the review sheet.
 
 python -m daleel.eval.golden            validate and check against the frozen meta
 python -m daleel.eval.golden --freeze   validate and write the meta (sha256, counts, corpus)
 python -m daleel.eval.golden --review   validate and write the review sheet for reviewers
+python -m daleel.eval.golden --set dev  the same for the dev set, plus leakage checks
+                                        against the golden set
+
+The dev set is for tuning prompts and the evidence gate. The golden set is run once at the end.
 """
 
 import argparse
@@ -16,8 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from daleel.corpus import build, fetch
+from daleel.text.normalize import normalize
 
-NAME = "golden_v1"
 ANSWERABLE = "answerable"
 UNANSWERABLE = "unanswerable"
 REASONS = ("near_miss", "not_in_corpus", "repealed", "out_of_scope", "out_of_domain")
@@ -67,21 +71,33 @@ class Question:
 
 
 @dataclass(frozen=True)
+class QuestionSet:
+    folder: str
+    name: str
+    prefix: str
+
+
+GOLDEN = QuestionSet("golden", "golden_v1", "q")
+DEV = QuestionSet("dev", "dev_v1", "d")
+SETS = {s.folder: s for s in (DEV, GOLDEN)}
+
+
+@dataclass(frozen=True)
 class Paths:
     data_dir: Path
-    name: str = NAME
+    qset: QuestionSet = GOLDEN
 
     @property
-    def golden(self) -> Path:
-        return self.data_dir / "golden" / f"{self.name}.jsonl"
+    def questions(self) -> Path:
+        return self.data_dir / self.qset.folder / f"{self.qset.name}.jsonl"
 
     @property
     def meta(self) -> Path:
-        return self.data_dir / "golden" / f"{self.name}.meta.json"
+        return self.data_dir / self.qset.folder / f"{self.qset.name}.meta.json"
 
     @property
     def review(self) -> Path:
-        return self.data_dir / "golden" / f"{self.name}_review.md"
+        return self.data_dir / self.qset.folder / f"{self.qset.name}_review.md"
 
 
 def sha256_hex(data: bytes) -> str:
@@ -216,12 +232,14 @@ def _unanswerable_problems(q: Question) -> list[str]:
     return problems
 
 
-def problems(records: Sequence[Question], corpus: Mapping[str, Mapping[str, Any]]) -> list[str]:
+def problems(
+    records: Sequence[Question], corpus: Mapping[str, Mapping[str, Any]], prefix: str = "q"
+) -> list[str]:
     out = []
     ids = Counter(q.id for q in records)
     out += [f"duplicate id {i} ({n} times)" for i, n in ids.items() if n > 1]
     for position, q in enumerate(records, 1):
-        expected = f"q{position:03d}"
+        expected = f"{prefix}{position:03d}"
         if q.id != expected:
             out.append(f"line {q.line}: id {q.id} is out of sequence, expected {expected}")
     seen: dict[str, str] = {}
@@ -239,10 +257,34 @@ def problems(records: Sequence[Question], corpus: Mapping[str, Mapping[str, Any]
     return out
 
 
-def validate(records: Sequence[Question], corpus: Mapping[str, Mapping[str, Any]]) -> None:
-    found = problems(records, corpus)
+def leakage_problems(dev: Sequence[Question], golden: Sequence[Question]) -> list[str]:
+    """Dev questions must share no gold article and no question text with the golden set."""
+    out = []
+    golden_articles: dict[str, str] = {}
+    for q in golden:
+        for aid in q.gold_articles:
+            golden_articles.setdefault(aid, q.id)
+    golden_texts = {normalize(q.question): q.id for q in golden}
+    for q in dev:
+        out += [
+            f"{q.id}: gold article {aid} is also gold in {golden_articles[aid]}"
+            for aid in q.gold_articles
+            if aid in golden_articles
+        ]
+        if normalize(q.question) in golden_texts:
+            out.append(f"{q.id}: same question as {golden_texts[normalize(q.question)]}")
+    return out
+
+
+def raise_problems(found: Sequence[str]) -> None:
     if found:
         raise GoldenError(f"{len(found)} problems:\n" + "\n".join(found))
+
+
+def validate(
+    records: Sequence[Question], corpus: Mapping[str, Mapping[str, Any]], prefix: str = "q"
+) -> None:
+    raise_problems(problems(records, corpus, prefix))
 
 
 def counts(records: Sequence[Question]) -> dict[str, Any]:
@@ -259,23 +301,53 @@ def counts(records: Sequence[Question]) -> dict[str, Any]:
 
 
 def make_meta(
-    golden: Path, golden_sha: str, corpus_sha: str, records: Sequence[Question]
+    qset: QuestionSet, path: Path, sha: str, corpus_sha: str, records: Sequence[Question]
 ) -> dict[str, Any]:
     return {
-        "golden": golden.name,
-        "golden_sha256": golden_sha,
+        qset.folder: path.name,
+        f"{qset.folder}_sha256": sha,
         "lines": len(records),
         "counts": counts(records),
         "labor_law_sha256": corpus_sha,
     }
 
 
-def check_frozen(meta: Mapping[str, Any], golden_sha: str) -> None:
-    if meta.get("golden_sha256") != golden_sha:
+def check_frozen(meta: Mapping[str, Any], sha: str, qset: QuestionSet = GOLDEN) -> None:
+    key = f"{qset.folder}_sha256"
+    if meta.get(key) != sha:
         raise GoldenError(
-            f"golden sha256 {golden_sha} does not match the frozen "
-            f"{meta.get('golden_sha256')}; frozen files must not change"
+            f"{qset.folder} sha256 {sha} does not match the frozen "
+            f"{meta.get(key)}; frozen files must not change"
         )
+
+
+def load_checked(
+    data_dir: Path, qset: QuestionSet
+) -> tuple[list[Question], str, dict[str, dict[str, Any]], str]:
+    """Records checked against their frozen meta and validated, plus the validated corpus.
+
+    For the dev set the golden set is loaded the same way and the leakage rules are applied.
+    Raises GoldenError or OSError.
+    """
+    paths = Paths(data_dir, qset)
+    sha = sha256_hex(paths.questions.read_bytes())
+    check_frozen(json.loads(paths.meta.read_text(encoding="utf-8")), sha, qset)
+    records = load_golden(paths.questions)
+    corpus, corpus_sha = load_corpus(build.Paths(data_dir))
+    raise_problems(set_problems(data_dir, qset, records, corpus))
+    return records, sha, corpus, corpus_sha
+
+
+def set_problems(
+    data_dir: Path,
+    qset: QuestionSet,
+    records: Sequence[Question],
+    corpus: Mapping[str, Mapping[str, Any]],
+) -> list[str]:
+    found = problems(records, corpus, qset.prefix)
+    if qset == DEV:
+        found += leakage_problems(records, load_checked(data_dir, GOLDEN)[0])
+    return found
 
 
 REASON_LABELS = {
@@ -299,15 +371,17 @@ def review_markdown(
     records: Sequence[Question],
     corpus: Mapping[str, Mapping[str, Any]],
     meta: Mapping[str, Any],
+    qset: QuestionSet = GOLDEN,
 ) -> str:
     c = meta["counts"]
+    file_name = meta[qset.folder]
     out = [
-        f"# مراجعة مجموعة الأسئلة المرجعية {Path(meta['golden']).stem}",
+        f"# مراجعة مجموعة الأسئلة المرجعية {Path(file_name).stem}",
         "",
         "ملف للمراجعة البشرية، يولد آليا من الملف المجمد ولا يعدل يدويا.",
         "",
-        f"- الملف: `{meta['golden']}`",
-        f"- بصمة الملف sha256: `{meta['golden_sha256']}`",
+        f"- الملف: `{file_name}`",
+        f"- بصمة الملف sha256: `{meta[f'{qset.folder}_sha256']}`",
         f"- نص المواد من `labor_law.jsonl` ببصمة sha256: `{meta['labor_law_sha256']}`",
         f"- عدد الأسئلة: {c['total']} ({c['answerable']} قابلة للإجابة، "
         f"{c['unanswerable']} غير قابلة للإجابة)",
@@ -359,29 +433,29 @@ def write_text(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def run(data_dir: Path, freeze: bool, review: bool, name: str = NAME) -> int:
-    paths = Paths(data_dir, name)
+def run(data_dir: Path, freeze: bool, review: bool, qset: QuestionSet = GOLDEN) -> int:
+    paths = Paths(data_dir, qset)
     try:
-        golden_sha = sha256_hex(paths.golden.read_bytes())
-        records = load_golden(paths.golden)
+        sha = sha256_hex(paths.questions.read_bytes())
+        records = load_golden(paths.questions)
         corpus, corpus_sha = load_corpus(build.Paths(data_dir))
-        validate(records, corpus)
-        meta = make_meta(paths.golden, golden_sha, corpus_sha, records)
+        raise_problems(set_problems(data_dir, qset, records, corpus))
+        meta = make_meta(qset, paths.questions, sha, corpus_sha, records)
         if paths.meta.is_file():
-            check_frozen(json.loads(paths.meta.read_text(encoding="utf-8")), golden_sha)
+            check_frozen(json.loads(paths.meta.read_text(encoding="utf-8")), sha, qset)
         elif not freeze:
             raise GoldenError(f"{paths.meta} not found; run with --freeze")
     except (GoldenError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    print(f"{paths.golden}: valid, sha256 {golden_sha}")
+    print(f"{paths.questions}: valid, sha256 {sha}")
     print(json.dumps(meta["counts"], ensure_ascii=False))
     if freeze:
         write_text(paths.meta, json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
         print(f"wrote {paths.meta}")
     if review:
-        write_text(paths.review, review_markdown(records, corpus, meta))
+        write_text(paths.review, review_markdown(records, corpus, meta, qset))
         print(f"wrote {paths.review}")
     return 0
 
@@ -395,10 +469,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--data-dir", type=Path, default=fetch.DEFAULT_DATA_DIR)
     parser.add_argument("--freeze", action="store_true", help="write the meta file")
     parser.add_argument("--review", action="store_true", help="write the review sheet")
+    parser.add_argument("--set", choices=list(SETS), default=GOLDEN.folder, dest="qset")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    return run(args.data_dir, args.freeze, args.review)
+    return run(args.data_dir, args.freeze, args.review, SETS[args.qset])
 
 
 if __name__ == "__main__":
