@@ -192,6 +192,70 @@ def test_verify_timing() -> None:
     assert rescore.verify_timing([None]) == "verify: no record passed G1-G5"
 
 
+def facts(*variants: tuple[str, ...]) -> golden.Question:
+    return golden.Question(
+        line=1,
+        id="d001",
+        type=golden.ANSWERABLE,
+        question="س",
+        gold_articles=("art-016",),
+        key_facts=tuple(golden.KeyFact(v) for v in variants),
+        present=frozenset(),
+    )
+
+
+@pytest.mark.parametrize(
+    ("answer", "variants"),
+    [
+        ("يجري الفحص مرة كل سنة على الأقل", ("مرة كل سنة",)),
+        ("يجري الفحص مرةً كلَّ سنةٍ", ("مرة كل سنة",)),
+        ("يرفع الأمر إلى الوزير", ("إلى الوزير",)),
+        ("يرفع الامر الى الوزير", ("إلى الوزير",)),
+        ("خلال ٧ أيام", ("7 أيام",)),
+        ("خلال 7 ايام", ("٧ أيام",)),
+        ("على اثنتين وسبعين ساعة", ("72",)),
+        ("على ٧٢ ساعة", ("72",)),
+        ("نصف الأجر، أي خمسين في المائة", ("50%",)),
+        ("50 ٪ من الأجر", ("٥٠٪",)),
+    ],
+)
+def test_key_fact_matches_after_normalization_and_numbers(answer: str, variants: tuple) -> None:
+    assert rescore.key_facts_found(answer, facts(variants))
+
+
+def test_multiple_key_fact_groups_are_all_required() -> None:
+    assert rescore.key_facts_found("مائة وثمانين يوما وثلاثين ساعة", facts(("180",), ("30",)))
+    assert not rescore.key_facts_found("مائة وثمانين يوما", facts(("180",), ("30",)))
+
+
+@pytest.mark.parametrize(
+    ("answer", "variants"),
+    [
+        ("كل سنتين", ("مرة كل سنة",)),
+        ("خلال سبعة أيام", ("72",)),
+        ("خمسين يوما", ("50%",)),
+        ("المادة 72 تنص على ذلك", ("72",)),
+        ("خلال سبع ساعات", ("سبعة أيام", "7 أيام")),
+        ("[المادة 30]", ("30",)),
+        ("خلال 300 يوم", ("30",)),
+    ],
+)
+def test_key_fact_misses(answer: str, variants: tuple) -> None:
+    assert not rescore.key_facts_found(answer, facts(variants))
+
+
+def test_only_a_bare_number_is_numeric() -> None:
+    assert rescore.is_numeric("72") and rescore.is_numeric("٥٠٪") and rescore.is_numeric("50%")
+    assert not rescore.is_numeric("7 أيام") and not rescore.is_numeric("ثلاثين")
+
+
+def test_perturbed_question_is_expected_to_be_answered() -> None:
+    q = QUESTIONS["d001"]
+    assert rescore.expected({"variant": "perturbed_diacritics"}, q) == rescore.ANSWER
+    assert rescore.expected({"variant": "twin"}, q) == rescore.REFUSE
+    assert rescore.expected({"variant": "original"}, QUESTIONS["d020"]) == rescore.REFUSE
+
+
 def test_gated_path() -> None:
     assert rescore.gated_path(Path("runs/a.jsonl")) == Path("runs/a.gated.jsonl")
 

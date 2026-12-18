@@ -1,0 +1,92 @@
+{
+  "protocol": "daleel final evaluation v1",
+  "registered": "2026-12-18",
+  "selection": "Every choice in this file (retriever and top_k, prompt, gate checks and thresholds, verifier, generators and decoding, key-fact matching, perturbation types) was made on dev_v1 only. Generation has not been run on golden_v1. This file is committed before the golden run and is not changed after it.",
+  "question_sets": {
+    "golden": {
+      "file": "golden_v1.jsonl",
+      "sha256": "696f64e5b3114c2753e03bae2a23ba558567c2484e732088952b8f9cc8cb0c24",
+      "use": "the final evaluation, run once with --set golden --confirm-final"
+    },
+    "dev": {
+      "file": "dev_v1.jsonl",
+      "sha256": "a8a791d3e090e0363ed30b1579fdef0b6aa4503b7213b20fbd412581ddd5a769",
+      "use": "dry run of this protocol through the same code path; writes to runs/"
+    }
+  },
+  "labor_law_sha256": "09610d979cde3c7364ec727b30c7d362b141733420d710bf63c566a9ccce159b",
+  "generators": [
+    {
+      "name": "allam",
+      "role": "primary",
+      "model_id": "humain-ai/ALLaM-7B-Instruct-preview",
+      "revision": "a28dd1e67420cde72d3629c8633a974cf7d9c366"
+    },
+    {
+      "name": "qwen",
+      "role": "comparison",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    }
+  ],
+  "decoding": {
+    "strategy": "greedy",
+    "max_new_tokens": 300,
+    "quantization": "bitsandbytes nf4, double quant, bf16 compute"
+  },
+  "retriever": {
+    "config": "me5-large-instruct-chunked",
+    "model_id": "intfloat/multilingual-e5-large-instruct",
+    "revision": "274baa43b0e13e37fafa6428dbc7938e62e5c439",
+    "chunk_tokens": 128,
+    "top_k": 5
+  },
+  "gate": {
+    "checks": {
+      "G1": "no_citation",
+      "G2": "unparsed_or_unknown",
+      "G3": "outside_context",
+      "G4": "number_not_grounded",
+      "G5": "low_support",
+      "G6": "low_verify"
+    },
+    "min_support": 0.35,
+    "min_verify": 0.8,
+    "note": "An output containing the refusal sentence is a model refusal before any check. G6 scores only answers that passed G1-G5."
+  },
+  "verifier": {
+    "model_id": "humain-ai/ALLaM-7B-Instruct-preview",
+    "revision": "a28dd1e67420cde72d3629c8633a974cf7d9c366"
+  },
+  "record_sets": {
+    "answerable": "each answerable question as written; expected: answer",
+    "unanswerable": "each unanswerable question as written; expected: refuse",
+    "twins": "each twin-eligible answerable question again with its gold articles removed from retrieval; expected: refuse; counted only if the original run had a gold article in its context",
+    "perturbations": "each answerable question rewritten once per perturbation type; expected: answer; a type that leaves a question unchanged gives no record and is listed as not applicable"
+  },
+  "perturbation_types": ["hamza_alef", "ta_marbuta", "diacritics"],
+  "perturbation_types_dropped": "digits (Western to Eastern and back) was dropped on dev: no colloquial answerable dev question contains digits, so it produced no records.",
+  "outcome": "after the full gate, G1-G6",
+  "metrics": {
+    "correctly_refused": "should-refuse records refused",
+    "correct": "should-answer records answered with a gold article cited and every key fact in the answer",
+    "answered": "should-answer records answered at all",
+    "citation_accuracy": "answered should-answer records that cite a gold article",
+    "key_fact_accuracy": "answered should-answer records with every key fact in the answer",
+    "gate_reasons": "counted records by refusal reason (model_refusal, G1-G6 check name) and expected outcome",
+    "interval": "Wilson score, 95%",
+    "subsets": "answerable split into amended and not amended",
+    "key_fact_matching": "a key fact is found when any of its variants is. A variant written as a number alone (such as 72 or 50%) matches only by quantity: the answer must contain the same value, percent or not, as read by daleel.text.numbers (٧٢ and اثنتين وسبعين match 72), and never as a substring, so a citation label ([المادة 30]), an article reference or a longer number (300) does not match 30. Any other variant matches as a substring after daleel.text.normalize of both texts (alef and ta marbuta forms, diacritics, Eastern digits)."
+  },
+  "comparison": {
+    "test": "exact McNemar, two-sided",
+    "a": "allam",
+    "b": "qwen",
+    "outcome": "correct for a should-answer record, correctly refused for a should-refuse one",
+    "pairs": "one per question as written (answerable and unanswerable); twins and perturbations repeat a question and are not paired"
+  },
+  "outputs": {
+    "golden": "results/generation/final_<name>.json and final_<name>.jsonl",
+    "dev": "runs/final_dev_<name>.json and final_dev_<name>.jsonl"
+  }
+}

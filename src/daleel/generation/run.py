@@ -21,9 +21,10 @@ import gc
 import json
 import sys
 import time
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from daleel.corpus import fetch
 from daleel.eval import retrieval
@@ -31,7 +32,14 @@ from daleel.eval.compare import DEFAULT_CACHE, GENERATION_K, SELECTED, cache_pat
 from daleel.eval.golden import ANSWERABLE, DEV, SETS, GoldenError, Question, QuestionSet
 from daleel.generation.citations import label_index
 from daleel.generation.llm import DEFAULT_MODEL, MODELS_BY_ID
-from daleel.generation.pipeline import answer, build_index, retrieve, selected_retriever
+from daleel.generation.pipeline import (
+    Article,
+    Generator,
+    answer,
+    build_index,
+    retrieve,
+    selected_retriever,
+)
 from daleel.retrieval.chunks import Hit
 
 ORIGINAL = "original"
@@ -61,6 +69,62 @@ def top_k(ranking: Sequence[Hit], exclude: Collection[str], k: int) -> list[Hit]
 
 def log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
+
+
+def free_gpu() -> None:
+    import torch
+
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+def retrieve_jobs(
+    corpus: Mapping[str, Article],
+    corpus_sha: str,
+    cache_dir: Path,
+    jobs: Sequence[Job],
+    exclude: Collection[str] = (),
+) -> list[list[Hit]]:
+    """Top-k hits for every job with the selected retriever; frees the encoder before returning.
+
+    Raises ValueError when the index cannot be built.
+    """
+    from daleel.retrieval.encoders import SentenceTransformerEncoder
+
+    spec, chunk_tokens = selected_retriever()
+    encoder = SentenceTransformerEncoder(spec)
+    cache = cache_path(cache_dir, spec, chunk_tokens, corpus_sha)
+    index = build_index(corpus.values(), encoder, exclude=set(exclude), cache=cache)
+    rankings = retrieve(index, [job.question.question for job in jobs], None)
+    del encoder, index
+    free_gpu()
+    return [top_k(r, job.exclude, GENERATION_K) for job, r in zip(jobs, rankings, strict=True)]
+
+
+def make_record(
+    qset: QuestionSet,
+    job: Job,
+    hits: Sequence[Hit],
+    corpus: Mapping[str, Article],
+    generator: Generator,
+    info: Mapping[str, Any],
+    labels: Mapping[str, str],
+) -> dict[str, Any]:
+    q = job.question
+    return {
+        "set": qset.name,
+        "id": q.id,
+        "variant": job.variant,
+        "type": q.type,
+        "question": q.question,
+        "gold_articles": list(q.gold_articles),
+        "model": info["model_id"],
+        "revision": info["revision"],
+        "retriever": SELECTED,
+        "exclude": list(job.exclude),
+        "retrieved": [{"article_id": h.article_id, "score": round(h.score, 6)} for h in hits],
+        **answer(q.question, [corpus[h.article_id] for h in hits], generator, labels),
+    }
 
 
 def run(
@@ -93,25 +157,16 @@ def run(
         return 1
 
     from daleel.generation.llm import HFGenerator
-    from daleel.retrieval.encoders import SentenceTransformerEncoder
 
-    spec, chunk_tokens = selected_retriever()
-    encoder = SentenceTransformerEncoder(spec)
-    cache = cache_path(cache_dir, spec, chunk_tokens, inputs.corpus_sha256)
     try:
-        index = build_index(corpus.values(), encoder, exclude=set(exclude), cache=cache)
+        hits = retrieve_jobs(corpus, inputs.corpus_sha256, cache_dir, jobs, exclude)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    rankings = retrieve(index, [job.question.question for job in jobs], None)
-    hits = [top_k(r, job.exclude, GENERATION_K) for job, r in zip(jobs, rankings, strict=True)]
     log(
         f"retrieved {len(jobs)} runs with {SELECTED}, top {GENERATION_K}, "
         f"excluding {sorted(exclude)}" + (" and twin gold articles" if twins else "")
     )
-    del encoder, index
-    gc.collect()
-    torch.cuda.empty_cache()
 
     start = time.perf_counter()
     generator = HFGenerator(MODELS_BY_ID[model_id])
@@ -119,22 +174,7 @@ def run(
     log(f"loaded {model_id}@{info['revision']} in {time.perf_counter() - start:.1f}s")
     labels = label_index(corpus.values())
     for job, q_hits in zip(jobs, hits, strict=True):
-        q = job.question
-        articles = [corpus[h.article_id] for h in q_hits]
-        record = {
-            "set": qset.name,
-            "id": q.id,
-            "variant": job.variant,
-            "type": q.type,
-            "question": q.question,
-            "gold_articles": list(q.gold_articles),
-            "model": info["model_id"],
-            "revision": info["revision"],
-            "retriever": SELECTED,
-            "exclude": list(job.exclude),
-            "retrieved": [{"article_id": h.article_id, "score": round(h.score, 6)} for h in q_hits],
-            **answer(q.question, articles, generator, labels),
-        }
+        record = make_record(qset, job, q_hits, corpus, generator, info, labels)
         print(json.dumps(record, ensure_ascii=False), flush=True)
     return 0
 
