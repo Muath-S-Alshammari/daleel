@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from daleel import report
+from daleel.eval import golden
 from daleel.generation import llm, verify
 
 ROOT = Path(__file__).parents[1]
@@ -16,7 +17,7 @@ def test_readme_matches_committed_results():
 
 
 def test_check_fails_when_a_generated_section_is_edited(tmp_path, capsys):
-    for path in ROOT.joinpath("results").rglob("*.json"):
+    for path in ROOT.joinpath("results").rglob("*.json*"):
         target = tmp_path / path.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(path.read_bytes())
@@ -26,6 +27,8 @@ def test_check_fails_when_a_generated_section_is_edited(tmp_path, capsys):
         report.VERIFICATION,
         report.SOURCES,
         report.GOLDEN_META,
+        report.GOLDEN_QUESTIONS,
+        report.CORPUS,
         report.DEV_META,
         report.DEV_SUMMARY,
     ):
@@ -61,6 +64,111 @@ def test_fill_replaces_only_between_markers():
 def test_fill_rejects_missing_repeated_or_reversed_markers(text):
     with pytest.raises(report.ReportError):
         report.fill(text, {"x": "new\n"})
+
+
+FACT = "مائة وثمانين"
+
+
+def question(qid):
+    return golden.Question(
+        line=1,
+        id=qid,
+        type=golden.ANSWERABLE,
+        question=qid,
+        gold_articles=("art-053",),
+        key_facts=(golden.KeyFact(any_of=(FACT,)),),
+        present=frozenset(),
+    )
+
+
+def record(qid, variant, output=FACT):
+    return {"id": qid, "variant": variant, "output": output}
+
+
+def outcome(qid, variant, expected, reason, correct, cited=("art-053",)):
+    return {
+        "id": qid,
+        "variant": variant,
+        "expected": expected,
+        "answered": reason is None,
+        "correct": correct,
+        "reason": reason,
+        "cited": list(cited),
+    }
+
+
+def pair(qid, variant, expected, reason, correct, output=FACT, cited=("art-053",)):
+    return record(qid, variant, output), outcome(qid, variant, expected, reason, correct, cited)
+
+
+# Each kind has its own ids. In each, the expected pick is listed after a higher matching id, and
+# every lower id fails exactly one condition of the rule.
+PAIRS = [
+    # answered: q11 was not correct.
+    pair("q13", "original", "answer", None, True),
+    pair("q12", "original", "answer", None, True),
+    pair("q11", "original", "answer", None, False),
+    # twin: q21 was answered.
+    pair("q23", "twin", "refuse", "model_refusal", True),
+    pair("q22", "twin", "refuse", "model_refusal", True),
+    pair("q21", "twin", "refuse", None, False),
+    # catch: G4 comes before G3, G1 and G6 whatever the id, then the lower id among G4 wins; q30
+    # is a model refusal and q37 a should-answer record, neither a catch.
+    pair("q36", "original", "refuse", "number_not_grounded", True),
+    pair("q35", "original", "refuse", "number_not_grounded", True),
+    pair("q34", "original", "refuse", "outside_context", True),
+    pair("q33", "original", "refuse", "no_citation", True),
+    pair("q32", "original", "refuse", "low_verify", True),
+    pair("q31", "original", "answer", "number_not_grounded", False, output="غير ذلك"),
+    pair("q30", "original", "refuse", "model_refusal", True),
+    # cost: q41 misses the key fact, q40 cites no gold article, q39 is a perturbed writing.
+    pair("q43", "original", "answer", "low_verify", False),
+    pair("q42", "original", "answer", "number_not_grounded", False),
+    pair("q41", "original", "answer", "low_verify", False, output="غير ذلك"),
+    pair("q40", "original", "answer", "low_verify", False, cited=()),
+    pair("q39", "perturbed_diacritics", "answer", "low_verify", False),
+]
+
+
+def test_choose_takes_the_lowest_matching_question_id():
+    records, outcomes = [r for r, _ in PAIRS], [o for _, o in PAIRS]
+    questions = {r["id"]: question(r["id"]) for r in records}
+    chosen = report.choose(records, outcomes, questions)
+    assert {kind: (r["id"], r["variant"]) for kind, (r, _) in chosen.items()} == {
+        "answered": ("q12", "original"),
+        "twin": ("q22", "twin"),
+        "catch": ("q35", "original"),
+        "cost": ("q42", "original"),
+    }
+
+
+def test_ungrounded_numbers_rerun_must_agree_with_the_stored_reason():
+    inp = report.load(ROOT)
+    name = report.default_name(inp.config)
+    r, o = report.choose(inp.default_records, inp.finals[name]["records"], inp.questions)["catch"]
+    assert o["reason"] == "number_not_grounded"
+    assert report.ungrounded_numbers(r, o, inp.articles)
+    with pytest.raises(report.ReportError):
+        report.ungrounded_numbers(r, {**o, "reason": "low_support"}, inp.articles)
+
+
+def test_choose_fails_when_a_kind_has_no_record():
+    r, o = record("q001", "original"), outcome("q001", "original", "answer", None, True)
+    with pytest.raises(report.ReportError):
+        report.choose([r], [o], {"q001": question("q001")})
+
+
+def test_raw_correct_reproduces_the_stored_before_gate_counts():
+    inp = report.load(ROOT)
+    name = report.default_name(inp.config)
+    outcomes = {(o["id"], o["variant"]): o for o in inp.finals[name]["records"]}
+    hits = sum(
+        report.raw_correct(r, o, inp.questions[r["id"]])
+        for r in inp.default_records
+        if r["variant"] == "original"
+        and (o := outcomes[(r["id"], r["variant"])])["expected"] == "answer"
+    )
+    assert f"{hits}/77" == inp.finals[name]["stages"]["before_gate"]["correct"]
 
 
 def test_stage_counts_use_the_stored_wilson_interval():

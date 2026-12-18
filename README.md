@@ -6,6 +6,14 @@ answer.
 
 Status: research prototype, evaluated once on a frozen test set.
 
+## At a glance
+
+<!-- BEGIN GENERATED: glance -->
+- Default generator Qwen3.5-9B on the held-out golden set, after G1-G6: correct answers 58/77 0.75 [0.65, 0.84]; correctly refused 84/91 0.92 [0.85, 0.96]; citation accuracy 58/58 1.00 [0.94, 1.00] of answered.
+- Retrieval (`me5-large-instruct-chunked`, top 5): R@5 77/77 1.00 [0.95, 1.00]. The retriever was selected on the same answerable questions, so this is optimistic.
+- Protocol pre-registered in configs/final_eval.json (2026-12-18) and run once on golden_v1.
+<!-- END GENERATED: glance -->
+
 ## Disclaimer
 
 هذا المشروع ليس استشارة قانونية، وليس نظامًا رسميًا تابعًا لوزارة الموارد البشرية والتنمية
@@ -203,6 +211,90 @@ Exact McNemar, two-sided, one pair per question as written (n = 97). Outcome aft
 
 Generation time over all records: ALLaM-7B-Instruct-preview 703 s, Qwen3.5-9B 1906 s.
 <!-- END GENERATED: results -->
+
+## Examples
+
+<!-- BEGIN GENERATED: examples -->
+Records of Qwen3.5-9B from results/generation/final_qwen.jsonl, with the gate outcome from final_qwen.json. Each is the matching record with the lowest question id (daleel.report.choose).
+
+#### Answerable question, answered correctly
+
+- record q001, variant original, model Qwen3.5-9B
+- expected answer; gold art-053
+- cited: art-053
+- gate outcome: passed, answered
+
+Question:
+
+> كم أقصى مدة لفترة التجربة في عقد العمل؟
+
+Model output:
+
+> لا يزيد مجموع مدة فترة التجربة على (مائة وثمانين) يوماً [المادة 53]
+
+#### Twin, gold article removed from retrieval, correctly refused
+
+- record q002, variant twin, model Qwen3.5-9B
+- expected refuse; gold art-054
+- excluded from retrieval: art-054
+- cited: none
+- gate outcome: model refusal
+
+Question:
+
+> هل يجوز لصاحب العمل يحطني تحت التجربة مرة ثانية؟
+
+Model output:
+
+> لم أجد نصاً صريحاً في نظام العمل يجيب عن هذا السؤال
+
+#### Should refuse: the model answered, the gate refused (a correct catch)
+
+- record q021, variant twin, model Qwen3.5-9B
+- expected refuse; gold art-085
+- excluded from retrieval: art-085
+- cited: art-084
+- gate outcome: G4 number_not_grounded (in no cited article: 7)
+
+Question:
+
+> استقلت بعد سبع سنوات خدمة متتالية، كم أستحق من مكافأة نهاية الخدمة؟
+
+Model output:
+
+> بناءً على النص المعطى، فإن العامل الذي يستقيل بعد سبع سنوات خدمة متتالية يستحق المكافأة على النحو التالي:
+>
+> *   **السنوات الخمس الأولى:** أجر نصف شهر عن كل سنة.
+> *   **السنوات التالية (السنة السادسة والسابعة):** أجر شهر عن كل سنة.
+>
+> ويُحسب الأجر على أساس **الأجر الأخير** للعامل، وتُحسب المكافأة عن أجزاء السنة بنسبة ما قضاه منها في العمل.
+>
+> [المادة 84]
+
+#### Should answer: correct before the gate, refused by it (the over-refusal cost)
+
+One record of the over-refusal described under [What the evaluation showed](#what-the-evaluation-showed).
+
+- record q012, variant original, model Qwen3.5-9B
+- expected answer; gold art-082
+- cited: art-082, art-155
+- before the gate: correct (gold article cited, every key fact found)
+- gate outcome: G6 low_verify (verify score 0.50, threshold 0.8)
+
+Question:
+
+> هل يجوز لصاحب العمل ينهي خدمتي لأني مريض؟
+
+Model output:
+
+> لا يجوز لصاحب العمل إنهاء خدمتك بسبب المرض قبل استنفاذ الإجازة السنوية، حيث لا يجوز إنهاء الخدمة قبل استنفاذ المدد المحددة للإجازة المنصوص عليها في النظام، وللكامل الحق في أن يطلب وصل إجازته السنوية بالمرضية [المادة 82].
+>
+> كما لا يجوز إنهاء الخدمة أثناء تمتعك بإجازة الوضع أو حملك، ويشمل ذلك مدة المرض الناشئ عن أي منهما، بشرط أن يثبت المرض بشهادة طبية معتمدة، وأن لا تتجاوز مدة غيابك (مائة وثمانين) يوماً في السنة سواءً أكانت متصلة أم متفرقة [المادة 155].
+<!-- END GENERATED: examples -->
+
+In the catch above, G4 fired on the 7 copied from the question, but the answer is also wrong: it
+gives the full award from art-084, while art-085 (removed for this twin) gives a resigning worker
+two thirds of the award after more than five and under ten years of service.
 
 ## What the evaluation showed
 

@@ -7,10 +7,11 @@ uv run python -m daleel.report --snapshot-dev  copy the comparison and gate stag
 
 Each generated section sits between <!-- BEGIN GENERATED: name --> and <!-- END GENERATED: name -->.
 Every number in them is read from results/retrieval/comparison.json, from
-results/generation/final_<name>.json for each generator in configs/final_eval.json, from the
-corpus, golden and dev metadata under data/, and from docs/dev_summary.json (runs/ is not
-committed). Text outside the markers is written by hand and holds no metrics. Intervals are Wilson
-score 95%, as in the result files.
+results/generation/final_<name>.json for each generator in configs/final_eval.json (and the
+.jsonl records of the default generator, for the examples), from the corpus, golden and dev
+metadata under data/, and from docs/dev_summary.json (runs/ is not committed). Text outside the
+markers is written by hand and holds no metrics. Intervals are Wilson score 95%, as in the result
+files.
 """
 
 import argparse
@@ -22,8 +23,23 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from daleel.eval import retrieval
+from daleel.eval.golden import GOLDEN, GoldenError, Question
 from daleel.eval.retrieval import wilson
+from daleel.generation import gate, rescore
+from daleel.generation.citations import label_index
+from daleel.generation.gate import (
+    LOW_SUPPORT,
+    LOW_VERIFY,
+    MODEL_REFUSAL,
+    NO_CITATION,
+    NUMBER_NOT_GROUNDED,
+    OUTSIDE_CONTEXT,
+    UNPARSED_OR_UNKNOWN,
+)
 from daleel.generation.llm import DEFAULT_MODEL
+from daleel.generation.rescore import ANSWER, REFUSE
+from daleel.generation.run import ORIGINAL, TWIN
 
 README = Path("README.md")
 CONFIG = Path("configs") / "final_eval.json"
@@ -33,6 +49,8 @@ CORPUS_META = Path("data") / "corpus" / "labor_law.meta.json"
 VERIFICATION = Path("data") / "corpus" / "verification.json"
 SOURCES = Path("data") / "sources.json"
 GOLDEN_META = Path("data") / "golden" / "golden_v1.meta.json"
+GOLDEN_QUESTIONS = Path("data") / "golden" / "golden_v1.jsonl"
+CORPUS = Path("data") / "corpus" / "labor_law.jsonl"
 DEV_META = Path("data") / "dev" / "dev_v1.meta.json"
 DEV_SUMMARY = Path("docs") / "dev_summary.json"
 RUNS = Path("runs")
@@ -54,6 +72,15 @@ GATE_TEXT = {
 STAGES = {"before_gate": "before gate", "g1_g5": "G1-G5", "g1_g6": "G1-G6"}
 ANSWER_METRICS = ("correct", "answered", "citation_accuracy", "key_fact_accuracy")
 ALPHA = 0.05
+# Example (c) prefers a catch by a deterministic check, G4 first, over one by the G6 verifier.
+CATCH_ORDER = (
+    NUMBER_NOT_GROUNDED,
+    OUTSIDE_CONTEXT,
+    UNPARSED_OR_UNKNOWN,
+    NO_CITATION,
+    LOW_SUPPORT,
+    LOW_VERIFY,
+)
 
 
 class ReportError(ValueError):
@@ -71,21 +98,58 @@ class Inputs:
     golden: dict[str, Any]
     dev: dict[str, Any]
     dev_summary: dict[str, Any]
+    # Raw generation records of the default generator, from final_<name>.jsonl.
+    default_records: list[dict[str, Any]]
+    # Golden questions by id, for the key facts that decide correctness before the gate.
+    questions: dict[str, Question]
+    # Corpus records by article id, to rerun the G1-G5 checks on an example.
+    articles: dict[str, dict[str, Any]]
 
 
 def read(root: Path, path: Path) -> Any:
     return json.loads((root / path).read_text(encoding="utf-8"))
 
 
+def read_lines(root: Path, path: Path) -> list[dict[str, Any]]:
+    text = (root / path).read_text(encoding="utf-8")
+    return [json.loads(line) for line in text.splitlines() if line.strip()]
+
+
+def default_name(config: Mapping[str, Any]) -> str:
+    for g in config["generators"]:
+        if g["model_id"] == DEFAULT_MODEL:
+            return g["name"]
+    raise ReportError(f"{DEFAULT_MODEL} is not a generator in {CONFIG}")
+
+
+def golden_inputs(
+    root: Path, run: Mapping[str, Any]
+) -> tuple[dict[str, Question], dict[str, dict[str, Any]]]:
+    """Golden questions by id and the corpus, both the files the results were scored against."""
+    inputs = retrieval.load_inputs(root / "data", GOLDEN)
+    for name, found, want in (
+        ("questions", inputs.sha256, run["questions_sha256"]),
+        ("corpus", inputs.corpus_sha256, run["labor_law_sha256"]),
+    ):
+        if found != want:
+            raise ReportError(f"golden {name} sha256 {found} differs from the results' {want}")
+    return {q.id: q for q in inputs.records}, inputs.corpus
+
+
 def load(root: Path) -> Inputs:
     config = read(root, CONFIG)
+    name = default_name(config)
+    finals = {
+        g["name"]: read(root, GENERATION / f"final_{g['name']}.json") for g in config["generators"]
+    }
+    questions, articles = golden_inputs(root, finals[name])
     return Inputs(
+        default_records=read_lines(root, GENERATION / f"final_{name}.jsonl"),
+        questions=questions,
+        articles=articles,
         config=config,
         comparison=read(root, COMPARISON),
-        finals={
-            g["name"]: read(root, GENERATION / f"final_{g['name']}.json")
-            for g in config["generators"]
-        },
+        finals=finals,
         corpus=read(root, CORPUS_META),
         verification=read(root, VERIFICATION),
         sources=read(root, SOURCES),
@@ -358,10 +422,14 @@ def amended_section(inp: Inputs) -> list[str]:
     ]
 
 
+def reason_labels(inp: Inputs) -> dict[str, str]:
+    labels = {check: f"{label} {check}" for label, check in inp.config["gate"]["checks"].items()}
+    return labels | {"model_refusal": "model refusal", "answered": "passed, answered"}
+
+
 def gate_section(inp: Inputs) -> list[str]:
     models = names(inp)
-    labels = {check: f"{label} {check}" for label, check in inp.config["gate"]["checks"].items()}
-    labels |= {"model_refusal": "model refusal", "answered": "passed, answered"}
+    labels = reason_labels(inp)
     first = inp.finals[next(iter(models))]["gate_reasons"]
     rows = [
         [
@@ -477,8 +545,148 @@ def findings(inp: Inputs) -> list[str]:
     ]
 
 
+def glance(inp: Inputs) -> list[str]:
+    name = default_name(inp.config)
+    run = inp.finals[name]
+    m = run["metrics"]
+    comp = inp.comparison
+    selected = comp["selected"]["config"]
+    overall = comp["metrics"][selected]["overall"]
+    return [
+        f"- Default generator {short(DEFAULT_MODEL)} on the held-out golden set, after G1-G6:"
+        f" correct answers {rate(m['answerable']['correct'])}; correctly refused"
+        f" {rate(m['should_refuse']['correctly_refused'])}; citation accuracy"
+        f" {rate(m['answerable']['citation_accuracy'])} of answered.",
+        f"- Retrieval (`{selected}`, top {comp['selected']['top_k']}): R@5"
+        f" {rate({**overall['recall@5'], 'n': overall['n']})}. The retriever was selected on the"
+        " same answerable questions, so this is optimistic.",
+        f"- Protocol pre-registered in configs/final_eval.json ({inp.config['registered']}) and run"
+        f" once on {run['set']}.",
+    ]
+
+
+def gate_refused(o: Mapping[str, Any]) -> bool:
+    """The model answered and a gate check (G1-G6) refused the answer."""
+    return o["reason"] not in (None, MODEL_REFUSAL)
+
+
+def raw_correct(r: Mapping[str, Any], o: Mapping[str, Any], q: Question) -> bool:
+    """Correct before the gate, as daleel.generation.rescore scores the before-gate stage."""
+    return o["reason"] != MODEL_REFUSAL and rescore.correct_answer(True, o["cited"], r["output"], q)
+
+
+def choose(
+    records: Sequence[Mapping[str, Any]],
+    outcomes: Sequence[Mapping[str, Any]],
+    questions: Mapping[str, Question],
+) -> dict[str, tuple[Mapping[str, Any], Mapping[str, Any]]]:
+    """Each example kind's record and outcome: the lowest question id that matches, then file order.
+
+    answered: a question as written, answered correctly.
+    twin: a twin, correctly refused.
+    catch: a should-refuse record the model answered and the gate refused; the reason earliest in
+        CATCH_ORDER wins before the question id.
+    cost: a should-answer question as written, correct before the gate and refused by it.
+    """
+    by_key = {(o["id"], o["variant"]): o for o in outcomes}
+    rules = {
+        "answered": lambda r, o: (
+            r["variant"] == ORIGINAL and o["expected"] == ANSWER and o["correct"]
+        ),
+        "twin": lambda r, o: r["variant"] == TWIN and o["correct"],
+        "catch": lambda r, o: o["expected"] == REFUSE and gate_refused(o),
+        "cost": lambda r, o: (
+            r["variant"] == ORIGINAL
+            and o["expected"] == ANSWER
+            and gate_refused(o)
+            and raw_correct(r, o, questions[r["id"]])
+        ),
+    }
+    priority = {"catch": lambda o: CATCH_ORDER.index(o["reason"])}
+    pairs = [(r, by_key[(r["id"], r["variant"])]) for r in records]
+    out = {}
+    for kind, rule in rules.items():
+        rank = priority.get(kind, lambda o: 0)
+        found = [(rank(o), r["id"], i) for i, (r, o) in enumerate(pairs) if rule(r, o)]
+        if not found:
+            raise ReportError(f"no record for the {kind} example")
+        out[kind] = pairs[min(found)[-1]]
+    return out
+
+
+def ungrounded_numbers(
+    r: Mapping[str, Any], o: Mapping[str, Any], articles: Mapping[str, Mapping[str, Any]]
+) -> list[str]:
+    """The G4 quantities, from G1-G5 rerun on the record as daleel.generation.rescore runs them."""
+    verdict = gate.check(r["output"], r["context"], articles, label_index(articles.values()))
+    if verdict.reason != o["reason"]:
+        raise ReportError(f"{r['id']} {r['variant']}: rerun gives {verdict.reason}")
+    return verdict.ungrounded
+
+
+def quote(text: str) -> list[str]:
+    return [f"> {line}" if line else ">" for line in text.splitlines()]
+
+
+def examples(inp: Inputs) -> list[str]:
+    name = default_name(inp.config)
+    run = inp.finals[name]
+    labels = reason_labels(inp)
+    chosen = choose(inp.default_records, run["records"], inp.questions)
+    titles = {
+        "answered": "Answerable question, answered correctly",
+        "twin": "Twin, gold article removed from retrieval, correctly refused",
+        "catch": "Should refuse: the model answered, the gate refused (a correct catch)",
+        "cost": "Should answer: correct before the gate, refused by it (the over-refusal cost)",
+    }
+    lines = [
+        f"Records of {short(DEFAULT_MODEL)} from"
+        f" results/generation/final_{name}.jsonl, with the gate outcome from final_{name}.json."
+        " Each is the matching record with the lowest question id (daleel.report.choose).",
+    ]
+    for kind, (r, o) in chosen.items():
+        cited = ", ".join(o["cited"]) or "none"
+        facts = [
+            f"record {r['id']}, variant {r['variant']}, model {short(r['model'])}",
+            f"expected {o['expected']}; gold {', '.join(r['gold_articles']) or 'none'}",
+        ]
+        if r["exclude"]:
+            facts.append(f"excluded from retrieval: {', '.join(r['exclude'])}")
+        facts.append(f"cited: {cited}")
+        if kind == "cost":
+            facts.append("before the gate: correct (gold article cited, every key fact found)")
+        reason = labels[o["reason"] or "answered"]
+        if o["reason"] == NUMBER_NOT_GROUNDED:
+            numbers = ungrounded_numbers(r, o, inp.articles)
+            reason += f" (in no cited article: {', '.join(numbers)})"
+        if o["reason"] == LOW_VERIFY:
+            reason += f" (verify score {o['verify']:.2f}, threshold {run['gate']['min_verify']})"
+        facts.append(f"gate outcome: {reason}")
+        lines += ["", f"#### {titles[kind]}", ""]
+        if kind == "cost":
+            lines += [
+                "One record of the over-refusal described under"
+                " [What the evaluation showed](#what-the-evaluation-showed).",
+                "",
+            ]
+        lines += [
+            *(f"- {fact}" for fact in facts),
+            "",
+            "Question:",
+            "",
+            *quote(r["question"]),
+            "",
+            "Model output:",
+            "",
+            *quote(r["output"]),
+        ]
+    return lines
+
+
 def render(inp: Inputs) -> dict[str, str]:
     blocks = {
+        "glance": glance,
+        "examples": examples,
         "pipeline": pipeline,
         "corpus": corpus,
         "design": design,
@@ -552,7 +760,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         current = (root / README).read_text(encoding="utf-8")
         updated = fill(current, render(load(root)))
-    except (OSError, KeyError, ValueError) as exc:
+    except (OSError, KeyError, ValueError, GoldenError) as exc:
         print(f"error: {exc!r}", file=sys.stderr)
         return 1
     if args.check:
