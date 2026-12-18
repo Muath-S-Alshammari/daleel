@@ -220,6 +220,18 @@ def test_snapshot_dev_rejects_runs_that_disagree(tmp_path):
         report.snapshot_dev(tmp_path)
 
 
+def test_display_names_are_short_and_unknown_models_fail():
+    assert report.short("Qwen/Qwen3.5-9B") == "Qwen"
+    assert report.short("humain-ai/ALLaM-7B-Instruct-preview") == "ALLaM"
+    with pytest.raises(report.ReportError):
+        report.short("org/unknown-model")
+
+
+def test_short_configs_keep_full_names_when_families_collide():
+    assert report.short_configs("me5-large-instruct", "bm25-prefix") == ("me5", "bm25")
+    assert report.short_configs("bm25-plain", "bm25-prefix") == ("bm25-plain", "bm25-prefix")
+
+
 def test_default_generator_is_qwen_and_the_verifier_stays_allam():
     assert llm.DEFAULT_MODEL == "Qwen/Qwen3.5-9B"
     assert llm.DEFAULT_MODEL in llm.MODELS_BY_ID

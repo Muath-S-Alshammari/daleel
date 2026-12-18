@@ -9,7 +9,7 @@ Status: research prototype, evaluated once on a frozen test set.
 ## At a glance
 
 <!-- BEGIN GENERATED: glance -->
-- Default generator Qwen3.5-9B on the held-out golden set, after G1-G6: correct answers 58/77 0.75 [0.65, 0.84]; correctly refused 84/91 0.92 [0.85, 0.96]; citation accuracy 58/58 1.00 [0.94, 1.00] of answered.
+- Default generator Qwen on the held-out golden set, after G1-G6: correct answers 58/77 0.75 [0.65, 0.84]; correctly refused 84/91 0.92 [0.85, 0.96]; citation accuracy 58/58 1.00 [0.94, 1.00] of answered.
 - Retrieval (`me5-large-instruct-chunked`, top 5): R@5 77/77 1.00 [0.95, 1.00]. The retriever was selected on the same answerable questions, so this is optimistic.
 - Protocol pre-registered in configs/final_eval.json (2026-12-18) and run once on golden_v1.
 <!-- END GENERATED: glance -->
@@ -39,14 +39,14 @@ evaluation:
 
 <!-- BEGIN GENERATED: pipeline -->
 - Retrieval: `me5-large-instruct-chunked` (intfloat/multilingual-e5-large-instruct). Articles are split into chunks of at most 128 tokens; chunk scores are max-pooled per article and the top 5 articles go into the prompt.
-- Generation: Qwen3.5-9B (`Qwen/Qwen3.5-9B`) by default; ALLaM-7B-Instruct-preview (`humain-ai/ALLaM-7B-Instruct-preview`) is the other option. Both run with bitsandbytes nf4, double quant, bf16 compute, greedy decoding, at most 300 new tokens.
+- Generation: Qwen (`Qwen/Qwen3.5-9B`) by default; ALLaM (`humain-ai/ALLaM-7B-Instruct-preview`) is the other option. Both run with bitsandbytes nf4, double quant, bf16 compute, greedy decoding, at most 300 new tokens.
 - Evidence gate: an output containing the refusal sentence is a model refusal. Otherwise the checks run in order and the first failure replaces the answer with the refusal.
   - G1 `no_citation`: no citation maps to a corpus article.
   - G2 `unparsed_or_unknown`: a citation is malformed or names no corpus article.
   - G3 `outside_context`: a cited article was not in the retrieved context.
   - G4 `number_not_grounded`: a quantity in the answer is in no cited article with the same value.
   - G5 `low_support`: under 0.35 of the answer's content words are in the cited articles.
-  - G6 `low_verify`: a second pass of ALLaM-7B-Instruct-preview asks whether the cited articles answer the question; refused when P(yes) / (P(yes) + P(no)) is under 0.8.
+  - G6 `low_verify`: a second pass of ALLaM asks whether the cited articles answer the question; refused when P(yes) / (P(yes) + P(no)) is under 0.8.
 <!-- END GENERATED: pipeline -->
 
 The G5 and G6 thresholds were tuned on the dev set with ALLaM as generator and verifier. The
@@ -139,7 +139,7 @@ Answerable golden questions, n = 77; a hit is any gold article in the top k. Gen
 | me5-large-instruct-chunked (selected) | 0.82 | 0.96 | 77/77 1.00 [0.95, 1.00] | 1.00 | 0.89 |
 | hybrid | 0.77 | 0.92 | 74/77 0.96 [0.89, 0.99] | 0.99 | 0.85 |
 
-Exact McNemar on R@5, me5-large-instruct vs bm25-prefix: 16 questions found only by me5-large-instruct, 0 only by bm25-prefix, p = 3.1e-05.
+Exact McNemar on R@5, me5-large-instruct vs bm25-prefix: 16 questions found only by me5, 0 only by bm25, p = 3.1e-05.
 
 Note: The best BM25, best dense, best new and selected configs were chosen on the same 77 answerable questions they are scored on; there is no held-out split, so their scores are optimistic.
 
@@ -149,18 +149,18 @@ Questions as written and their twins. Correct and answered are over should-answe
 
 | Generator | Stage | Correct | Answered | Correctly refused |
 |---|---|---|---|---|
-| ALLaM-7B-Instruct-preview | before gate | 49/77 0.64 [0.52, 0.73] | 68/77 0.88 [0.79, 0.94] | 55/91 0.60 [0.50, 0.70] |
-| ALLaM-7B-Instruct-preview | G1-G5 | 48/77 0.62 [0.51, 0.72] | 54/77 0.70 [0.59, 0.79] | 65/91 0.71 [0.61, 0.80] |
-| ALLaM-7B-Instruct-preview | G1-G6 | 40/77 0.52 [0.41, 0.63] | 42/77 0.55 [0.43, 0.65] | 79/91 0.87 [0.78, 0.92] |
-| Qwen3.5-9B | before gate | 70/77 0.91 [0.82, 0.96] | 73/77 0.95 [0.87, 0.98] | 75/91 0.82 [0.73, 0.89] |
-| Qwen3.5-9B | G1-G5 | 69/77 0.90 [0.81, 0.95] | 71/77 0.92 [0.84, 0.96] | 77/91 0.85 [0.76, 0.91] |
-| Qwen3.5-9B | G1-G6 | 58/77 0.75 [0.65, 0.84] | 58/77 0.75 [0.65, 0.84] | 84/91 0.92 [0.85, 0.96] |
+| ALLaM | before gate | 49/77 0.64 [0.52, 0.73] | 68/77 0.88 [0.79, 0.94] | 55/91 0.60 [0.50, 0.70] |
+| ALLaM | G1-G5 | 48/77 0.62 [0.51, 0.72] | 54/77 0.70 [0.59, 0.79] | 65/91 0.71 [0.61, 0.80] |
+| ALLaM | G1-G6 | 40/77 0.52 [0.41, 0.63] | 42/77 0.55 [0.43, 0.65] | 79/91 0.87 [0.78, 0.92] |
+| Qwen | before gate | 70/77 0.91 [0.82, 0.96] | 73/77 0.95 [0.87, 0.98] | 75/91 0.82 [0.73, 0.89] |
+| Qwen | G1-G5 | 69/77 0.90 [0.81, 0.95] | 71/77 0.92 [0.84, 0.96] | 77/91 0.85 [0.76, 0.91] |
+| Qwen | G1-G6 | 58/77 0.75 [0.65, 0.84] | 58/77 0.75 [0.65, 0.84] | 84/91 0.92 [0.85, 0.96] |
 
 ### After the full gate (G1-G6)
 
 Citation and key-fact accuracy are over answered records.
 
-| Record set | Metric | ALLaM-7B-Instruct-preview | Qwen3.5-9B |
+| Record set | Metric | ALLaM | Qwen |
 |---|---|---|---|
 | answerable | correct | 40/77 0.52 [0.41, 0.63] | 58/77 0.75 [0.65, 0.84] |
 | answerable | answered | 42/77 0.55 [0.43, 0.65] | 58/77 0.75 [0.65, 0.84] |
@@ -174,7 +174,7 @@ Citation and key-fact accuracy are over answered records.
 
 Each answerable question rewritten once per type; expected outcome: answer.
 
-| Type | ALLaM-7B-Instruct-preview correct | Qwen3.5-9B correct | ALLaM-7B-Instruct-preview answered | Qwen3.5-9B answered |
+| Type | ALLaM correct | Qwen correct | ALLaM answered | Qwen answered |
 |---|---|---|---|---|
 | hamza_alef | 36/66 0.55 [0.43, 0.66] | 52/66 0.79 [0.67, 0.87] | 38/66 0.58 [0.46, 0.69] | 54/66 0.82 [0.71, 0.89] |
 | ta_marbuta | 32/66 0.48 [0.37, 0.60] | 49/66 0.74 [0.63, 0.83] | 36/66 0.55 [0.43, 0.66] | 49/66 0.74 [0.63, 0.83] |
@@ -185,7 +185,7 @@ Each answerable question rewritten once per type; expected outcome: answer.
 
 Answerable questions whose gold article was amended since the original text, against the rest.
 
-| Answerable subset | Retrieval R@5 | ALLaM-7B-Instruct-preview correct | Qwen3.5-9B correct |
+| Answerable subset | Retrieval R@5 | ALLaM correct | Qwen correct |
 |---|---|---|---|
 | amended | 47/47 1.00 [0.92, 1.00] | 24/47 0.51 [0.37, 0.65] | 39/47 0.83 [0.70, 0.91] |
 | not amended | 30/30 1.00 [0.89, 1.00] | 16/30 0.53 [0.36, 0.70] | 19/30 0.63 [0.46, 0.78] |
@@ -194,7 +194,7 @@ Answerable questions whose gold article was amended since the original text, aga
 
 All 369 records per generator, by the first reason a record was refused, or passed.
 
-| Outcome | ALLaM-7B-Instruct-preview should answer | ALLaM-7B-Instruct-preview should refuse | Qwen3.5-9B should answer | Qwen3.5-9B should refuse |
+| Outcome | ALLaM should answer | ALLaM should refuse | Qwen should answer | Qwen should refuse |
 |---|---|---|---|---|
 | model refusal | 30 | 55 | 15 | 75 |
 | G1 no_citation | 39 | 3 | 2 | 0 |
@@ -207,19 +207,19 @@ All 369 records per generator, by the first reason a record was refused, or pass
 
 ### Generator comparison
 
-Exact McNemar, two-sided, one pair per question as written (n = 97). Outcome after G1-G6: a correct answer to an answerable question or a refusal of an unanswerable one. Expected outcomes: ALLaM-7B-Instruct-preview 58, Qwen3.5-9B 77; discordant 0 (ALLaM-7B-Instruct-preview only) vs 19 (Qwen3.5-9B only); p = 4e-06.
+Exact McNemar, two-sided, one pair per question as written (n = 97). Outcome after G1-G6: a correct answer to an answerable question or a refusal of an unanswerable one. Expected outcomes: ALLaM 58, Qwen 77; discordant 0 (ALLaM only) vs 19 (Qwen only); p = 4e-06.
 
-Generation time over all records: ALLaM-7B-Instruct-preview 703 s, Qwen3.5-9B 1906 s.
+Generation time over all records: ALLaM 703 s, Qwen 1906 s.
 <!-- END GENERATED: results -->
 
 ## Examples
 
 <!-- BEGIN GENERATED: examples -->
-Records of Qwen3.5-9B from results/generation/final_qwen.jsonl, with the gate outcome from final_qwen.json. Each is the matching record with the lowest question id (daleel.report.choose).
+Records of Qwen from results/generation/final_qwen.jsonl, with the gate outcome from final_qwen.json. Each is the matching record with the lowest question id (daleel.report.choose).
 
 #### Answerable question, answered correctly
 
-- record q001, variant original, model Qwen3.5-9B
+- record q001, variant original, model Qwen
 - expected answer; gold art-053
 - cited: art-053
 - gate outcome: passed, answered
@@ -234,7 +234,7 @@ Model output:
 
 #### Twin, gold article removed from retrieval, correctly refused
 
-- record q002, variant twin, model Qwen3.5-9B
+- record q002, variant twin, model Qwen
 - expected refuse; gold art-054
 - excluded from retrieval: art-054
 - cited: none
@@ -250,7 +250,7 @@ Model output:
 
 #### Should refuse: the model answered, the gate refused (a correct catch)
 
-- record q021, variant twin, model Qwen3.5-9B
+- record q021, variant twin, model Qwen
 - expected refuse; gold art-085
 - excluded from retrieval: art-085
 - cited: art-084
@@ -275,7 +275,7 @@ Model output:
 
 One record of the over-refusal described under [What the evaluation showed](#what-the-evaluation-showed).
 
-- record q012, variant original, model Qwen3.5-9B
+- record q012, variant original, model Qwen
 - expected answer; gold art-082
 - cited: art-082, art-155
 - before the gate: correct (gold article cited, every key fact found)
@@ -299,10 +299,10 @@ two thirds of the award after more than five and under ten years of service.
 ## What the evaluation showed
 
 <!-- BEGIN GENERATED: findings -->
-- ALLaM-7B-Instruct-preview was the pre-registered primary generator. On the dev set (27 questions) Qwen3.5-9B was ahead: discordant 0 ALLaM-7B-Instruct-preview-only vs 2 Qwen3.5-9B-only, exact McNemar p = 0.5, not significant. ALLaM-7B-Instruct-preview was still kept as the primary for cost: it is faster, needs less VRAM, and one model serves for both generation and verification.
+- ALLaM was the pre-registered primary generator. On the dev set (27 questions) Qwen was ahead: discordant 0 ALLaM-only vs 2 Qwen-only, exact McNemar p = 0.5, not significant. ALLaM was still kept as the primary for cost: it is faster, needs less VRAM, and one model serves for both generation and verification.
 - The dev dry run used an earlier draft of configs/final_eval.json (config_sha256 `812e3ce79815`), before the digits perturbation was dropped and the key-fact rule was documented. The golden run used the committed config (`cbb90edb5b39`).
-- On the golden set the discordant questions split 19 for Qwen3.5-9B and 0 for ALLaM-7B-Instruct-preview (p = 4e-06). The default generator was switched to Qwen3.5-9B after this run. The switch is post hoc, but Qwen3.5-9B's golden numbers are still held out: no prompt, threshold or other setting was tuned on golden, and configs/final_eval.json still records ALLaM-7B-Instruct-preview as the primary.
-- The gate's thresholds were tuned on dev with ALLaM-7B-Instruct-preview as generator and verifier, and on golden they over-refuse. For Qwen3.5-9B, correct should-answer records went from 70/77 before the gate to 69/77 after G1-G5 and 58/77 after G1-G6, while correctly refused should-refuse records went from 75/91 to 84/91. On dev the same gate left Qwen3.5-9B's correct answers at 17/19 before and 17/19 after. Over all 369 golden records, G6 alone refused 36 should-answer records.
+- On the golden set the discordant questions split 19 for Qwen and 0 for ALLaM (p = 4e-06). The default generator was switched to Qwen after this run. The switch is post hoc, but Qwen's golden numbers are still held out: no prompt, threshold or other setting was tuned on golden, and configs/final_eval.json still records ALLaM as the primary.
+- The gate's thresholds were tuned on dev with ALLaM as generator and verifier, and on golden they over-refuse. For Qwen, correct should-answer records went from 70/77 before the gate to 69/77 after G1-G5 and 58/77 after G1-G6, while correctly refused should-refuse records went from 75/91 to 84/91. On dev the same gate left Qwen's correct answers at 17/19 before and 17/19 after. Over all 369 golden records, G6 alone refused 36 should-answer records.
 - The thresholds were not re-tuned on golden: golden has now been seen, and re-tuning on it would leave no held-out estimate. Fixing the over-refusal needs a larger dev set and a fresh test set.
 <!-- END GENERATED: findings -->
 
@@ -315,7 +315,7 @@ two thirds of the award after more than five and under ten years of service.
   retrieval numbers are optimistic. Generation and gate settings were chosen on dev only.
 - The executive regulations (اللائحة التنفيذية) are not in the corpus. Questions that depend on
   them can only be refused.
-- Qwen3.5-9B ran without its fast kernels on Windows, so its generation time does not reflect a
+- Qwen ran without its fast kernels on Windows, so its generation time does not reflect a
   tuned setup.
 
 ## Reproduce
