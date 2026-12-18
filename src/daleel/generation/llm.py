@@ -121,8 +121,24 @@ class HFGenerator:
             **self.spec.chat_template_kwargs,
         )
 
+    def encode_text(self, text: str) -> list[int]:
+        return self.tokenizer(text, add_special_tokens=False).input_ids
+
     def encode(self, messages: Sequence[Message]) -> list[int]:
-        return self.tokenizer(self.render(messages), add_special_tokens=False).input_ids
+        return self.encode_text(self.render(messages))
+
+    def next_token_logprobs(self, ids: Sequence[int], token_ids: Sequence[int]) -> list[float]:
+        """Log probabilities of token_ids as the token after ids, softmax over the vocabulary."""
+        import torch
+
+        if len(ids) > self.context_window:
+            raise ValueError(f"prompt of {len(ids)} tokens exceeds the context window")
+        x = torch.tensor([list(ids)], device=self.model.device)
+        with torch.inference_mode():
+            logits = self.model(
+                input_ids=x, attention_mask=torch.ones_like(x), use_cache=False, logits_to_keep=1
+            ).logits[0, -1]
+        return torch.log_softmax(logits.float(), dim=-1)[list(token_ids)].tolist()
 
     def count_tokens(self, messages: Sequence[Message]) -> int:
         return len(self.encode(messages))

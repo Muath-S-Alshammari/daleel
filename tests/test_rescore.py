@@ -5,6 +5,7 @@ import pytest
 from daleel.eval import golden
 from daleel.generation import rescore
 from daleel.generation.prompt import REFUSAL
+from daleel.generation.verify import Verification
 
 CORPUS = {
     "art-016": {
@@ -109,14 +110,86 @@ def test_score_before_and_after_gate() -> None:
 def test_report_counts_only_included_records() -> None:
     rows, _ = rescore.score(RECORDS, QUESTIONS, CORPUS, RELEVANCE)
     text = rescore.report(rows)
-    assert "should refuse, correctly refused: before gate 1/2, after gate 1/2" in text
-    assert "before gate 1/3, after gate 1/3" in text
+    assert (
+        "| | before gate | G1-G5 |\n|---|---|---|\n"
+        "| should refuse, correctly refused | 1/2 | 1/2 |\n"
+        "| should answer, gold cited and every key fact | 1/3 | 1/3 |\n"
+        "| should answer, answered at all | 3/3 | 2/3 |\n"
+    ) in text
     assert "d002/twin: original had no gold article in context" in text
     assert "| d003 | twin | excluded (refuse) |" in text
     assert "  d001/twin: answered, cited art-091" in text
     assert "  d002/original: answered, gold art-016 not cited (cited art-091)" in text
     assert "  d003/original: refused (no_citation)" in text
     assert rescore.THRESHOLD_NOTE in text
+
+
+def check(score: float) -> Verification:
+    return Verification(score=score, mass=0.99, prompt_tokens=100, seconds=0.1)
+
+
+# Aligned with RECORDS: only the three answers that pass G1-G5 have a verifier score.
+VERIFY = [check(0.9), check(0.2), check(0.5), None, None, None, None]
+
+
+def test_g6_refuses_low_verify_scores_after_g1_to_g5() -> None:
+    rows, verdicts = rescore.score(RECORDS, QUESTIONS, CORPUS, RELEVANCE, VERIFY)
+    rows_by = by_key(rows)
+    kept = rows_by[("d001", "original")]
+    assert (kept.g5, kept.gate, kept.reason, kept.verify) == ("answer", "answer", None, 0.9)
+    assert kept.gate_correct
+    twin = rows_by[("d001", "twin")]
+    assert (twin.g5, twin.g5_correct) == ("answer", False)
+    assert (twin.gate, twin.gate_correct, twin.reason) == ("refuse", True, "low_verify")
+    wrong = rows_by[("d002", "original")]
+    assert (wrong.gate, wrong.reason, wrong.failure) == (
+        "refuse",
+        "low_verify",
+        "refused (low_verify)",
+    )
+    uncited = rows_by[("d003", "original")]
+    assert (uncited.g5, uncited.reason, uncited.verify) == ("refuse", "no_citation", None)
+    assert verdicts[1].final == REFUSAL
+
+
+def test_g6_is_off_without_verify_scores() -> None:
+    rows, _ = rescore.score(RECORDS, QUESTIONS, CORPUS, RELEVANCE)
+    assert all(r.g5 == r.gate and r.g5_correct == r.gate_correct for r in rows)
+    assert all(r.verify is None for r in rows)
+    text = rescore.report(rows)
+    assert "G1-G6" not in text and "verify score" not in text
+
+
+def test_report_shows_three_stages_and_verify_scores_when_g6_ran() -> None:
+    rows, _ = rescore.score(RECORDS, QUESTIONS, CORPUS, RELEVANCE, VERIFY)
+    text = rescore.report(rows)
+    assert (
+        "| | before gate | G1-G5 | G1-G6 |\n|---|---|---|---|\n"
+        "| should refuse, correctly refused | 1/2 | 1/2 | 2/2 |\n"
+        "| should answer, gold cited and every key fact | 1/3 | 1/3 | 1/3 |\n"
+        "| should answer, answered at all | 3/3 | 2/3 | 1/3 |\n"
+    ) in text
+    assert "  low_verify: 2 (should answer 1, should refuse 1)" in text
+    assert "  d002/original: refused (low_verify)" in text
+    assert "d001/twin: answered" not in text
+    section = text.split("verify score (G6 refuses under 0.8), sorted:\n")[1]
+    assert section.startswith(
+        "should answer, passed G1-G5 (2):\n  0.900  d001/original (pass, correct)\n"
+        "  0.500  d002/original (fail low_verify)\n"
+        "should refuse, passed G1-G5 (1):\n  0.200  d001/twin (fail low_verify)\n"
+    )
+    table = {tuple(line.split(" | ")[:2]): line for line in text.splitlines() if line[:3] == "| d"}
+    assert table[("| d001", "twin")].endswith("| low_verify | 0.750 | 0.700 | 0.200 |")
+    assert table[("| d003", "original")].endswith("| - |")
+
+
+def test_verify_timing() -> None:
+    checks = [None, Verification(0.9, 0.8, 1200, 0.25), Verification(0.1, 0.5, 800, 0.15)]
+    assert rescore.verify_timing(checks) == (
+        "verify seconds per record over 2: mean 0.200, median 0.200, min 0.150, max 0.250; "
+        "prompt tokens mean 1000, max 1200"
+    )
+    assert rescore.verify_timing([None]) == "verify: no record passed G1-G5"
 
 
 def test_gated_path() -> None:
