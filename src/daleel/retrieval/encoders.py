@@ -59,20 +59,33 @@ MODELS_BY_NAME = {m.name: m for m in MODELS}
 
 
 class SentenceTransformerEncoder:
-    """fp16 encoder on one device; documents get no prompt, as every model card specifies."""
+    """Encoder on one device; documents get no prompt, as every model card specifies.
 
-    def __init__(self, spec: ModelSpec, device: str = "cuda", batch_size: int = 16) -> None:
+    fp16 by default, as in every evaluation. fp32 is for CPU, where fp16 is several times slower.
+    """
+
+    def __init__(
+        self,
+        spec: ModelSpec,
+        device: str = "cuda",
+        batch_size: int = 16,
+        precision: str = "fp16",
+    ) -> None:
         import torch
         from sentence_transformers import SentenceTransformer
 
+        dtypes = {"fp16": torch.float16, "fp32": torch.float32}
+        if precision not in dtypes:
+            raise ValueError(f"precision must be one of {sorted(dtypes)}, got {precision!r}")
         processor_kwargs: dict[str, Any] = {"padding_side": "left"} if spec.left_padding else {}
         self.spec = spec
         self.batch_size = batch_size
+        self.precision = precision
         self.model = SentenceTransformer(
             spec.model_id,
             revision=spec.revision,
             device=device,
-            model_kwargs={"dtype": torch.float16},
+            model_kwargs={"dtype": dtypes[precision]},
             processor_kwargs=processor_kwargs or None,
         )
         self.model.max_seq_length = spec.max_seq_length
@@ -80,7 +93,7 @@ class SentenceTransformerEncoder:
     @property
     def fingerprint(self) -> str:
         s = self.spec
-        return f"{s.model_id}@{s.revision} fp16 max_seq_length={s.max_seq_length}"
+        return f"{s.model_id}@{s.revision} {self.precision} max_seq_length={s.max_seq_length}"
 
     def _encode(self, texts: Sequence[str], prompt: str | None) -> np.ndarray:
         return self.model.encode(

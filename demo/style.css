@@ -1,0 +1,94 @@
+:root {
+  --dl-accent: #0f766e;
+  --dl-ok-bg: #f0fdfa; --dl-ok-border: #99f6e4; --dl-ok-text: #115e59;
+  --dl-bad-bg: #fef2f2; --dl-bad-border: #fecaca; --dl-bad-text: #991b1b;
+  --dl-gray-bg: #f3f4f6; --dl-gray-border: #e5e7eb; --dl-gray-text: #374151;
+  --dl-soft-bg: #f9fafb;
+}
+.dark {
+  --dl-accent: #2dd4bf;
+  --dl-ok-bg: rgba(45, 212, 191, 0.10); --dl-ok-border: #134e4a; --dl-ok-text: #99f6e4;
+  --dl-bad-bg: rgba(239, 68, 68, 0.12); --dl-bad-border: #7f1d1d; --dl-bad-text: #fca5a5;
+  --dl-gray-bg: #23272b; --dl-gray-border: #3a4047; --dl-gray-text: #d1d5db;
+  --dl-soft-bg: #15181b;
+}
+.gradio-container { direction: rtl; max-width: 1080px !important; margin: 0 auto !important; }
+/* Gradio sets dir="ltr" on every block without an rtl option, which resets the page direction. */
+.gradio-container .block[dir="ltr"] { direction: rtl; }
+/* The dropdown arrow is pinned to the right for LTR; in RTL it covers the selected text. */
+.gradio-container .wrap-inner .icon-wrap { right: auto; left: 12px; }
+.gradio-container .wrap-inner input { padding-inline-end: 28px; }
+/* Gradio pads HTML blocks; these blocks draw their own cards and must line up with the inputs. */
+.dl-html .html-container { padding: 0; }
+.gradio-container .tab-container button, .gradio-container [role="tab"] { font-size: 1rem; }
+
+.dl-header { padding: 12px 0 4px; }
+.dl-header h1 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 700; line-height: 1.4; color: var(--body-text-color); }
+.dl-header p { margin: 0; font-size: 1rem; line-height: 1.8; color: var(--body-text-color-subdued); }
+
+.dl-section { display: flex; flex-direction: column; gap: 12px; }
+.dl-section h2 { margin: 8px 0 0; font-size: 1.15rem; font-weight: 600; color: var(--body-text-color); }
+.dl-note { margin: 0; font-size: 0.875rem; line-height: 1.8; color: var(--body-text-color-subdued); }
+.dl-scroll { overflow-x: auto; border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--block-background-fill); }
+.dl-table { width: 100%; border-collapse: collapse; font-size: 0.925rem; font-variant-numeric: tabular-nums; }
+.dl-table th, .dl-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-color-primary); text-align: start; vertical-align: top; line-height: 1.6; }
+.dl-table tr:last-child th, .dl-table tr:last-child td { border-bottom: 0; }
+.dl-table thead th { background: var(--dl-soft-bg); font-weight: 600; color: var(--body-text-color); }
+.dl-table thead small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--body-text-color-subdued); }
+.dl-table tbody th { font-weight: 500; color: var(--body-text-color); }
+.dl-table tbody th small { display: block; font-weight: 400; font-size: 0.8rem; color: var(--body-text-color-subdued); }
+.dl-table tr.dl-sub th { padding-inline-start: 32px; font-weight: 400; color: var(--body-text-color-subdued); }
+.dl-rate strong { font-size: 1.05rem; font-weight: 600; color: var(--body-text-color); }
+.dl-rate span { display: block; font-size: 0.8rem; color: var(--body-text-color-subdued); }
+.dl-rate bdi { white-space: nowrap; }
+.dl-rate .dl-sep { font-style: normal; }
+.dl-test { margin: 0; padding: 10px 14px; border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--dl-soft-bg); font-size: 0.9rem; line-height: 1.8; color: var(--body-text-color); }
+
+.dl-count { margin: 0; font-size: 0.9rem; color: var(--body-text-color-subdued); }
+.dl-empty {
+  padding: 32px 24px; border: 1px dashed var(--border-color-primary); border-radius: 8px;
+  background: var(--block-background-fill); color: var(--body-text-color-subdued);
+  font-size: 0.95rem; line-height: 1.9; text-align: center;
+}
+.dl-error { padding: 14px 16px; border: 1px solid var(--dl-bad-border); border-inline-start-width: 4px; border-radius: 8px; background: var(--dl-bad-bg); color: var(--dl-bad-text); line-height: 1.7; }
+.dl-record { display: flex; flex-direction: column; gap: 14px; }
+.dl-card { padding: 16px 18px; border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--block-background-fill); }
+.dl-card h3 { margin: 0 0 10px; font-size: 0.875rem; font-weight: 600; color: var(--body-text-color-subdued); }
+.dl-card h4 { margin: 0 0 6px; font-size: 0.95rem; font-weight: 600; color: var(--body-text-color); }
+.dl-record-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.dl-record-head .dl-id { font-family: var(--font-mono); font-size: 0.9rem; color: var(--body-text-color-subdued); }
+.dl-question { margin: 0; font-size: 1.15rem; font-weight: 600; line-height: 1.8; color: var(--body-text-color); }
+.dl-tag { display: inline-block; padding: 0 10px; border: 1px solid; border-radius: 999px; font-size: 0.8rem; font-weight: 500; line-height: 1.7rem; white-space: nowrap; }
+.dl-tag-ok { background: var(--dl-ok-bg); border-color: var(--dl-ok-border); color: var(--dl-ok-text); }
+.dl-tag-bad { background: var(--dl-bad-bg); border-color: var(--dl-bad-border); color: var(--dl-bad-text); }
+.dl-tag-gray { background: var(--dl-gray-bg); border-color: var(--dl-gray-border); color: var(--dl-gray-text); }
+.dl-kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 0.925rem; line-height: 1.7; }
+.dl-kv dt { color: var(--body-text-color-subdued); }
+.dl-kv dd { margin: 0; color: var(--body-text-color); }
+.dl-code { font-family: var(--font-mono); font-size: 0.85em; }
+.dl-output { margin: 0; padding: 12px 14px; border-radius: 6px; background: var(--dl-soft-bg); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; line-height: 1.9; color: var(--body-text-color); }
+.dl-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 0.95rem; line-height: 1.9; color: var(--body-text-color); }
+.dl-article + .dl-article { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color-primary); }
+.dl-hits { display: flex; flex-direction: column; gap: 12px; }
+.dl-hit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 8px; }
+.dl-hit-head h3 { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--body-text-color); }
+.dl-rank { font-family: var(--font-mono); font-size: 0.85rem; color: var(--body-text-color-subdued); }
+.dl-meta { font-size: 0.85rem; color: var(--body-text-color-subdued); }
+
+.dl-footer {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px;
+  padding: 8px 0 20px; font-size: 0.85rem; color: var(--body-text-color-subdued); text-align: center;
+}
+.dl-footer a { color: var(--body-text-color-subdued); text-decoration: underline; text-underline-offset: 3px; }
+.dl-footer a:hover { color: var(--dl-accent); }
+
+@media (max-width: 640px) {
+  .dl-header h1 { font-size: 1.5rem; }
+  .dl-table th, .dl-table td { padding: 8px 10px; }
+  .dl-table tr.dl-sub th { padding-inline-start: 20px; }
+  .dl-table thead small { display: none; }
+  .dl-rate .dl-sep { display: none; }
+  .dl-rate span bdi { display: block; }
+  .dl-kv { grid-template-columns: 1fr; gap: 0; }
+  .dl-kv dd { margin-bottom: 6px; }
+}

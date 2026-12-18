@@ -16,6 +16,12 @@ dependencies = [
 ]
 
 [dependency-groups]
+# Gradio demo on top of the embed group; retrieval runs on CPU there.
+# uv run --group demo python demo/app.py
+demo = [
+    { include-group = "embed" },
+    "gradio>=6.34.0",
+]
 dev = [
     "pytest",
     "ruff",
