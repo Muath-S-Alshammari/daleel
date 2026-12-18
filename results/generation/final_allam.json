@@ -1,0 +1,6495 @@
+{
+  "protocol": "daleel final evaluation v1",
+  "config": "configs/final_eval.json",
+  "config_sha256": "cbb90edb5b39d9156aad70cc54bdb12513cdab4613177283275a57ee80cabcef",
+  "set": "golden_v1",
+  "questions_sha256": "696f64e5b3114c2753e03bae2a23ba558567c2484e732088952b8f9cc8cb0c24",
+  "labor_law_sha256": "09610d979cde3c7364ec727b30c7d362b141733420d710bf63c566a9ccce159b",
+  "generator": {
+    "name": "allam",
+    "role": "primary",
+    "model_id": "humain-ai/ALLaM-7B-Instruct-preview",
+    "revision": "a28dd1e67420cde72d3629c8633a974cf7d9c366",
+    "model_class": "AutoModelForCausalLM",
+    "quantization": "bitsandbytes nf4, double quant, bf16 compute",
+    "context_window": 4096,
+    "max_new_tokens": 300,
+    "decoding": "greedy",
+    "chat_template_kwargs": {},
+    "stop_ids": [
+      2
+    ]
+  },
+  "verifier": {
+    "model_id": "humain-ai/ALLaM-7B-Instruct-preview",
+    "revision": "a28dd1e67420cde72d3629c8633a974cf7d9c366",
+    "yes_ids": [
+      48519,
+      3938
+    ],
+    "no_ids": [
+      357,
+      463
+    ]
+  },
+  "retriever": {
+    "config": "me5-large-instruct-chunked",
+    "model_id": "intfloat/multilingual-e5-large-instruct",
+    "revision": "274baa43b0e13e37fafa6428dbc7938e62e5c439",
+    "chunk_tokens": 128,
+    "top_k": 5
+  },
+  "gate": {
+    "min_support": 0.35,
+    "min_verify": 0.8
+  },
+  "versions": {
+    "python": "3.12.6",
+    "daleel": "0.1.0",
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cu134",
+    "transformers": "5.27.1",
+    "sentence-transformers": "6.3.0",
+    "huggingface-hub": "2.7.0",
+    "cuda": "13.4",
+    "device": "NVIDIA GeForce RTX 4070",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0"
+  },
+  "records_run": 369,
+  "perturbations_not_applicable": {
+    "hamza_alef": [
+      "q002",
+      "q014",
+      "q018",
+      "q030",
+      "q051",
+      "q056",
+      "q057",
+      "q059",
+      "q063",
+      "q064",
+      "q065"
+    ],
+    "ta_marbuta": [
+      "q012",
+      "q014",
+      "q019",
+      "q024",
+      "q029",
+      "q031",
+      "q046",
+      "q058",
+      "q063",
+      "q068",
+      "q069"
+    ],
+    "diacritics": [
+      "q022",
+      "q035",
+      "q041",
+      "q046",
+      "q047",
+      "q057",
+      "q059",
+      "q068"
+    ]
+  },
+  "twins_excluded": {},
+  "metrics": {
+    "answerable": {
+      "correct": {
+        "hits": 40,
+        "n": 77,
+        "value": 0.519481,
+        "ci95": [
+          0.40964,
+          0.62747
+        ]
+      },
+      "answered": {
+        "hits": 42,
+        "n": 77,
+        "value": 0.545455,
+        "ci95": [
+          0.434731,
+          0.651858
+        ]
+      },
+      "citation_accuracy": {
+        "hits": 41,
+        "n": 42,
+        "value": 0.97619,
+        "ci95": [
+          0.876788,
+          0.995785
+        ]
+      },
+      "key_fact_accuracy": {
+        "hits": 40,
+        "n": 42,
+        "value": 0.952381,
+        "ci95": [
+          0.842101,
+          0.986842
+        ]
+      }
+    },
+    "answerable_amended": {
+      "correct": {
+        "hits": 24,
+        "n": 47,
+        "value": 0.510638,
+        "ci95": [
+          0.372425,
+          0.647244
+        ]
+      },
+      "answered": {
+        "hits": 24,
+        "n": 47,
+        "value": 0.510638,
+        "ci95": [
+          0.372425,
+          0.647244
+        ]
+      },
+      "citation_accuracy": {
+        "hits": 24,
+        "n": 24,
+        "value": 1.0,
+        "ci95": [
+          0.862024,
+          1.0
+        ]
+      },
+      "key_fact_accuracy": {
+        "hits": 24,
+        "n": 24,
+        "value": 1.0,
+        "ci95": [
+          0.862024,
+          1.0
+        ]
+      }
+    },
+    "answerable_not_amended": {
+      "correct": {
+        "hits": 16,
+        "n": 30,
+        "value": 0.533333,
+        "ci95": [
+          0.361423,
+          0.697676
+        ]
+      },
+      "answered": {
+        "hits": 18,
+        "n": 30,
+        "value": 0.6,
+        "ci95": [
+          0.423204,
+          0.754094
+        ]
+      },
+      "citation_accuracy": {
+        "hits": 17,
+        "n": 18,
+        "value": 0.944444,
+        "ci95": [
+          0.742427,
+          0.990125
+        ]
+      },
+      "key_fact_accuracy": {
+        "hits": 16,
+        "n": 18,
+        "value": 0.888889,
+        "ci95": [
+          0.672002,
+          0.96898
+        ]
+      }
+    },
+    "unanswerable": {
+      "correctly_refused": {
+        "hits": 18,
+        "n": 20,
+        "value": 0.9,
+        "ci95": [
+          0.698966,
+          0.972134
+        ]
+      }
+    },
+    "twins": {
+      "correctly_refused": {
+        "hits": 61,
+        "n": 71,
+        "value": 0.859155,
+        "ci95": [
+          0.759783,
+          0.921658
+        ]
+      }
+    },
+    "should_refuse": {
+      "correctly_refused": {
+        "hits": 79,
+        "n": 91,
+        "value": 0.868132,
+        "ci95": [
+          0.783513,
+          0.922929
+        ]
+      }
+    },
+    "perturbations": {
+      "correct": {
+        "hits": 109,
+        "n": 201,
+        "value": 0.542289,
+        "ci95": [
+          0.473265,
+          0.609726
+        ]
+      },
+      "answered": {
+        "hits": 119,
+        "n": 201,
+        "value": 0.59204,
+        "ci95": [
+          0.52299,
+          0.657637
+        ]
+      },
+      "citation_accuracy": {
+        "hits": 116,
+        "n": 119,
+        "value": 0.97479,
+        "ci95": [
+          0.928495,
+          0.99139
+        ]
+      },
+      "key_fact_accuracy": {
+        "hits": 110,
+        "n": 119,
+        "value": 0.92437,
+        "ci95": [
+          0.862495,
+          0.959703
+        ]
+      }
+    },
+    "perturbations_hamza_alef": {
+      "correct": {
+        "hits": 36,
+        "n": 66,
+        "value": 0.545455,
+        "ci95": [
+          0.42615,
+          0.659759
+        ]
+      },
+      "answered": {
+        "hits": 38,
+        "n": 66,
+        "value": 0.575758,
+        "ci95": [
+          0.455607,
+          0.687575
+        ]
+      },
+      "citation_accuracy": {
+        "hits": 37,
+        "n": 38,
+        "value": 0.973684,
+        "ci95": [
+          0.865051,
+          0.995339
+        ]
+      },
+      "key_fact_accuracy": {
+        "hits": 36,
+        "n": 38,
+        "value": 0.947368,
+        "ci95": [
+          0.827145,
+          0.985446
+        ]
+      }
+    },
+    "perturbations_ta_marbuta": {
+      "correct": {
+        "hits": 32,
+        "n": 66,
+        "value": 0.484848,
+        "ci95": [
+          0.36847,
+          0.602894
+        ]
+      },
+      "answered": {
+        "hits": 36,
+        "n": 66,
+        "value": 0.545455,
+        "ci95": [
+          0.42615,
+          0.659759
+        ]
+      },
+      "citation_accuracy": {
+        "hits": 36,
+        "n": 36,
+        "value": 1.0,
+        "ci95": [
+          0.903581,
+          1.0
+        ]
+      },
+      "key_fact_accuracy": {
+        "hits": 32,
+        "n": 36,
+        "value": 0.888889,
+        "ci95": [
+          0.746852,
+          0.955934
+        ]
+      }
+    },
+    "perturbations_diacritics": {
+      "correct": {
+        "hits": 41,
+        "n": 69,
+        "value": 0.594203,
+        "ci95": [
+          0.476359,
+          0.702111
+        ]
+      },
+      "answered": {
+        "hits": 45,
+        "n": 69,
+        "value": 0.652174,
+        "ci95": [
+          0.534479,
+          0.753819
+        ]
+      },
+      "citation_accuracy": {
+        "hits": 43,
+        "n": 45,
+        "value": 0.955556,
+        "ci95": [
+          0.851725,
+          0.987726
+        ]
+      },
+      "key_fact_accuracy": {
+        "hits": 42,
+        "n": 45,
+        "value": 0.933333,
+        "ci95": [
+          0.821434,
+          0.977068
+        ]
+      }
+    }
+  },
+  "gate_reasons": {
+    "model_refusal": {
+      "answer": 30,
+      "refuse": 55
+    },
+    "no_citation": {
+      "answer": 39,
+      "refuse": 3
+    },
+    "unparsed_or_unknown": {
+      "answer": 0,
+      "refuse": 0
+    },
+    "outside_context": {
+      "answer": 2,
+      "refuse": 1
+    },
+    "number_not_grounded": {
+      "answer": 7,
+      "refuse": 6
+    },
+    "low_support": {
+      "answer": 3,
+      "refuse": 0
+    },
+    "low_verify": {
+      "answer": 36,
+      "refuse": 14
+    },
+    "answered": {
+      "answer": 161,
+      "refuse": 12
+    }
+  },
+  "stages": {
+    "before_gate": {
+      "correctly_refused": "55/91",
+      "correct": "49/77",
+      "answered": "68/77"
+    },
+    "g1_g5": {
+      "correctly_refused": "65/91",
+      "correct": "48/77",
+      "answered": "54/77"
+    },
+    "g1_g6": {
+      "correctly_refused": "79/91",
+      "correct": "40/77",
+      "answered": "42/77"
+    }
+  },
+  "comparison": {
+    "a": "allam",
+    "b": "qwen",
+    "test": "exact McNemar, two-sided",
+    "pairs": 97,
+    "a_correct": 58,
+    "b_correct": 77,
+    "a_only": 0,
+    "b_only": 19,
+    "p_value": 4e-06
+  },
+  "generation_seconds": 703.08,
+  "records": [
+    {
+      "id": "q001",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-053"
+      ],
+      "support": 0.7777777777777778,
+      "verify": 0.9914226094973477
+    },
+    {
+      "id": "q001",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-054"
+      ],
+      "support": 0.875,
+      "verify": 0.9046528642044243
+    },
+    {
+      "id": "q002",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q002",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q003",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-075"
+      ],
+      "support": 1.0,
+      "verify": 0.9669148372086767
+    },
+    {
+      "id": "q003",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-077"
+      ],
+      "support": 0.46153846153846156,
+      "verify": 0.798194498058096
+    },
+    {
+      "id": "q004",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-075"
+      ],
+      "support": 1.0,
+      "verify": 0.9890133010725263
+    },
+    {
+      "id": "q005",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q005",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q006",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-077"
+      ],
+      "support": 1.0,
+      "verify": 0.9669154945761592
+    },
+    {
+      "id": "q006",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q007",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-077"
+      ],
+      "support": 0.7142857142857143,
+      "verify": 0.43786448994156396
+    },
+    {
+      "id": "q007",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-076"
+      ],
+      "support": 0.8076923076923077,
+      "verify": 0.9046581217257447
+    },
+    {
+      "id": "q008",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-078"
+      ],
+      "support": 0.9836065573770492,
+      "verify": 0.9989677776300143
+    },
+    {
+      "id": "q008",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q009",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q009",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q010",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-080"
+      ],
+      "support": 0.9937106918238994,
+      "verify": 0.982014289670248
+    },
+    {
+      "id": "q010",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-182"
+      ],
+      "support": 1.0,
+      "verify": 0.9740432936877533
+    },
+    {
+      "id": "q011",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-081"
+      ],
+      "support": 0.7272727272727273,
+      "verify": 0.9993736708275694
+    },
+    {
+      "id": "q011",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q012",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-082"
+      ],
+      "support": 1.0,
+      "verify": 0.02596041810549109
+    },
+    {
+      "id": "q012",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-155"
+      ],
+      "support": 1.0,
+      "verify": 0.09536111888400592
+    },
+    {
+      "id": "q013",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q013",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q014",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-074"
+      ],
+      "support": 0.7058823529411765,
+      "verify": 0.9995121455315239
+    },
+    {
+      "id": "q015",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-079-bis"
+      ],
+      "support": 0.9069767441860465,
+      "verify": 0.9859366174610311
+    },
+    {
+      "id": "q016",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q016",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q017",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-079-bis"
+      ],
+      "support": 0.9629629629629629,
+      "verify": 0.9978173185232403
+    },
+    {
+      "id": "q018",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q018",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q019",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-039"
+      ],
+      "support": 0.4666666666666667,
+      "verify": 0.3208391558590567
+    },
+    {
+      "id": "q019",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q020",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-084",
+        "art-085",
+        "art-096"
+      ],
+      "support": 0.9603960396039604,
+      "verify": 0.99142272531049
+    },
+    {
+      "id": "q020",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-096",
+        "art-085",
+        "art-087"
+      ],
+      "support": 0.8376623376623377,
+      "verify": null
+    },
+    {
+      "id": "q021",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-084"
+      ],
+      "support": 0.6428571428571429,
+      "verify": null
+    },
+    {
+      "id": "q021",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-084"
+      ],
+      "support": 0.6617647058823529,
+      "verify": null
+    },
+    {
+      "id": "q022",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-085"
+      ],
+      "support": 0.9047619047619048,
+      "verify": 0.11922962676151412
+    },
+    {
+      "id": "q022",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q023",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q023",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q024",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-088"
+      ],
+      "support": 1.0,
+      "verify": 0.9465988153977011
+    },
+    {
+      "id": "q024",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-084"
+      ],
+      "support": 0.6,
+      "verify": null
+    },
+    {
+      "id": "q025",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-054"
+      ],
+      "support": 0.9375,
+      "verify": 0.6791942026876352
+    },
+    {
+      "id": "q025",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-053"
+      ],
+      "support": 1.0,
+      "verify": 0.4073620360413386
+    },
+    {
+      "id": "q026",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-090"
+      ],
+      "support": 1.0,
+      "verify": 0.9953905094298956
+    },
+    {
+      "id": "q026",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q027",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_support",
+      "cited": [
+        "art-092"
+      ],
+      "support": 0.25,
+      "verify": null
+    },
+    {
+      "id": "q027",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-093"
+      ],
+      "support": 1.0,
+      "verify": 0.6513645084591565
+    },
+    {
+      "id": "q028",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-093"
+      ],
+      "support": 1.0,
+      "verify": 0.7773063530906881
+    },
+    {
+      "id": "q028",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-092"
+      ],
+      "support": 0.375,
+      "verify": 0.9579129797009195
+    },
+    {
+      "id": "q029",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q029",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-096"
+      ],
+      "support": 0.9565217391304348,
+      "verify": 0.8519594281640854
+    },
+    {
+      "id": "q030",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-098"
+      ],
+      "support": 0.875,
+      "verify": 0.8933118880483583
+    },
+    {
+      "id": "q030",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-164"
+      ],
+      "support": 0.7142857142857143,
+      "verify": 0.9399143607718531
+    },
+    {
+      "id": "q031",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-098"
+      ],
+      "support": 0.6,
+      "verify": null
+    },
+    {
+      "id": "q031",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q032",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q032",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q033",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q033",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q034",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-107"
+      ],
+      "support": 0.9166666666666666,
+      "verify": 0.9770234206145083
+    },
+    {
+      "id": "q034",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q035",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-107"
+      ],
+      "support": 0.8461538461538461,
+      "verify": 0.9933073220458016
+    },
+    {
+      "id": "q035",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q036",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-109"
+      ],
+      "support": 0.9629629629629629,
+      "verify": 0.995929932539331
+    },
+    {
+      "id": "q036",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-114"
+      ],
+      "support": 0.9473684210526315,
+      "verify": 0.9149034683681468
+    },
+    {
+      "id": "q037",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q037",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q038",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-110"
+      ],
+      "support": 1.0,
+      "verify": 0.7310693010238158
+    },
+    {
+      "id": "q038",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-109"
+      ],
+      "support": 1.0,
+      "verify": 0.3208642937897544
+    },
+    {
+      "id": "q039",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-111"
+      ],
+      "support": 0.8846153846153846,
+      "verify": 0.9989677774233137
+    },
+    {
+      "id": "q039",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q040",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q040",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-151"
+      ],
+      "support": 0.8666666666666667,
+      "verify": 0.9241448578766417
+    },
+    {
+      "id": "q041",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q041",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q042",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-114"
+      ],
+      "support": 0.9302325581395349,
+      "verify": 0.9940890235399558
+    },
+    {
+      "id": "q042",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q043",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-115"
+      ],
+      "support": 0.6875,
+      "verify": 0.9995121466130135
+    },
+    {
+      "id": "q043",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q044",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q044",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q045",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-117"
+      ],
+      "support": 0.9166666666666666,
+      "verify": 0.9046551767813091
+    },
+    {
+      "id": "q045",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q046",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q046",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q047",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-116"
+      ],
+      "support": 0.9333333333333333,
+      "verify": 0.9902916166824776
+    },
+    {
+      "id": "q047",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q048",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q048",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-154"
+      ],
+      "support": 0.9230769230769231,
+      "verify": 0.6513730452624964
+    },
+    {
+      "id": "q049",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q049",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q050",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-154"
+      ],
+      "support": 1.0,
+      "verify": 0.9241437794171787
+    },
+    {
+      "id": "q050",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q051",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-155"
+      ],
+      "support": 1.0,
+      "verify": 0.07586672355556671
+    },
+    {
+      "id": "q051",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-160"
+      ],
+      "support": 0.9466666666666667,
+      "verify": 0.06755915903967964
+    },
+    {
+      "id": "q052",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": true,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-159"
+      ],
+      "support": 1.0,
+      "verify": 0.9740432874155868
+    },
+    {
+      "id": "q052",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-147"
+      ],
+      "support": 1.0,
+      "verify": 2.14541622781389e-05
+    },
+    {
+      "id": "q053",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-160"
+      ],
+      "support": 1.0,
+      "verify": 0.9982992912491246
+    },
+    {
+      "id": "q053",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-155"
+      ],
+      "support": 0.1,
+      "verify": null
+    },
+    {
+      "id": "q054",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q054",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q055",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": false,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-186"
+      ],
+      "support": 0.5,
+      "verify": 0.96691463295818
+    },
+    {
+      "id": "q055",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-186"
+      ],
+      "support": 0.36363636363636365,
+      "verify": null
+    },
+    {
+      "id": "q056",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-164"
+      ],
+      "support": 1.0,
+      "verify": 0.9706882756533318
+    },
+    {
+      "id": "q056",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-163"
+      ],
+      "support": 1.0,
+      "verify": 0.22273779074733258
+    },
+    {
+      "id": "q057",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q057",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q058",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-188"
+      ],
+      "support": 0.8,
+      "verify": 0.9579130540657368
+    },
+    {
+      "id": "q058",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q059",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-037"
+      ],
+      "support": 1.0,
+      "verify": 0.9465988767625625
+    },
+    {
+      "id": "q059",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-055"
+      ],
+      "support": 0.7567567567567568,
+      "verify": 0.880802203811598
+    },
+    {
+      "id": "q060",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-040"
+      ],
+      "support": 0.9534883720930233,
+      "verify": 0.9980733156010867
+    },
+    {
+      "id": "q060",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-033"
+      ],
+      "support": 0.7272727272727273,
+      "verify": 0.18244619970367149
+    },
+    {
+      "id": "q061",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-033"
+      ],
+      "support": 0.9347826086956522,
+      "verify": 0.9971990993762916
+    },
+    {
+      "id": "q061",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q062",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-028"
+      ],
+      "support": 0.9722222222222222,
+      "verify": 0.9770232451238872
+    },
+    {
+      "id": "q062",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q063",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-061"
+      ],
+      "support": 0.9712230215827338,
+      "verify": 0.9796682769635681
+    },
+    {
+      "id": "q064",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-064"
+      ],
+      "support": 0.9130434782608695,
+      "verify": 0.9997388107789206
+    },
+    {
+      "id": "q064",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-088"
+      ],
+      "support": 0.4857142857142857,
+      "verify": 0.6792008002738323
+    },
+    {
+      "id": "q065",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-058"
+      ],
+      "support": 1.0,
+      "verify": 0.5926967986175451
+    },
+    {
+      "id": "q065",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-059"
+      ],
+      "support": 0.9655172413793104,
+      "verify": 0.008579419268603719
+    },
+    {
+      "id": "q066",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-066"
+      ],
+      "support": 0.9555555555555556,
+      "verify": 0.9997965742726012
+    },
+    {
+      "id": "q066",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-070"
+      ],
+      "support": 0.5555555555555556,
+      "verify": 0.9324554186670456
+    },
+    {
+      "id": "q067",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-069"
+      ],
+      "support": 1.0,
+      "verify": 0.07587201967710715
+    },
+    {
+      "id": "q067",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q068",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-071"
+      ],
+      "support": 1.0,
+      "verify": 0.0008045247572064495
+    },
+    {
+      "id": "q068",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q069",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-009"
+      ],
+      "support": 1.0,
+      "verify": 0.9770234076083961
+    },
+    {
+      "id": "q069",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q070",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-019"
+      ],
+      "support": 0.9555555555555556,
+      "verify": 0.999620016460085
+    },
+    {
+      "id": "q070",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q071",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q071",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q072",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-137"
+      ],
+      "support": 0.7894736842105263,
+      "verify": 0.9902916764916921
+    },
+    {
+      "id": "q072",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-138"
+      ],
+      "support": 1.0,
+      "verify": 0.11921055296850148
+    },
+    {
+      "id": "q073",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-138"
+      ],
+      "support": 0.8260869565217391,
+      "verify": 0.9933072096286119
+    },
+    {
+      "id": "q073",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q074",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-229-bis"
+      ],
+      "support": 0.75,
+      "verify": 0.7057950271975768
+    },
+    {
+      "id": "q075",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-229-bis"
+      ],
+      "support": 0.625,
+      "verify": 0.8808041520635141
+    },
+    {
+      "id": "q075",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q076",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-234"
+      ],
+      "support": 1.0,
+      "verify": 0.9740434094589019
+    },
+    {
+      "id": "q076",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-088"
+      ],
+      "support": 0.16666666666666666,
+      "verify": null
+    },
+    {
+      "id": "q077",
+      "variant": "original",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-233"
+      ],
+      "support": 0.8571428571428571,
+      "verify": 0.998299294155671
+    },
+    {
+      "id": "q077",
+      "variant": "twin",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q078",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "outside_context",
+      "cited": [
+        "art-024"
+      ],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q079",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q080",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q081",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q082",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-040"
+      ],
+      "support": 0.8918918918918919,
+      "verify": 0.34866177111207497
+    },
+    {
+      "id": "q083",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q084",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q085",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q086",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-106"
+      ],
+      "support": 1.0,
+      "verify": 0.9399146598119652
+    },
+    {
+      "id": "q087",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q088",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q089",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": true,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": null,
+      "cited": [
+        "art-117"
+      ],
+      "support": 1.0,
+      "verify": 0.9241446255790361
+    },
+    {
+      "id": "q090",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q091",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q092",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q093",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q094",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q095",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q096",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q097",
+      "variant": "original",
+      "expected": "refuse",
+      "excluded": null,
+      "amended": null,
+      "answered": false,
+      "correct": true,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q001",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-053"
+      ],
+      "support": 0.7,
+      "verify": 0.9902916155590282
+    },
+    {
+      "id": "q001",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-053"
+      ],
+      "support": 0.7777777777777778,
+      "verify": 0.9933072228779196
+    },
+    {
+      "id": "q001",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-053"
+      ],
+      "support": 0.7777777777777778,
+      "verify": 0.9933072270764326
+    },
+    {
+      "id": "q002",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q002",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-054"
+      ],
+      "support": 1.0,
+      "verify": 0.9796682151183606
+    },
+    {
+      "id": "q003",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q003",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q003",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q004",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-075"
+      ],
+      "support": 1.0,
+      "verify": 0.9924228865067374
+    },
+    {
+      "id": "q004",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q004",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-075"
+      ],
+      "support": 1.0,
+      "verify": 0.9902918039920651
+    },
+    {
+      "id": "q005",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q005",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q005",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q006",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-077"
+      ],
+      "support": 1.0,
+      "verify": 0.9706889131168045
+    },
+    {
+      "id": "q006",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": true,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-077"
+      ],
+      "support": 1.0,
+      "verify": 0.9796683379075732
+    },
+    {
+      "id": "q006",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-077"
+      ],
+      "support": 1.0,
+      "verify": 0.984094325082565
+    },
+    {
+      "id": "q007",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q007",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q007",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q008",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-078"
+      ],
+      "support": 0.9836065573770492,
+      "verify": 0.9990889569977445
+    },
+    {
+      "id": "q008",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-078"
+      ],
+      "support": 0.96875,
+      "verify": 0.9989677799159471
+    },
+    {
+      "id": "q008",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-078"
+      ],
+      "support": 0.9836065573770492,
+      "verify": 0.9990889571245566
+    },
+    {
+      "id": "q009",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q009",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "outside_context",
+      "cited": [
+        "art-008"
+      ],
+      "support": 0.23529411764705882,
+      "verify": null
+    },
+    {
+      "id": "q009",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-087"
+      ],
+      "support": 0.20930232558139536,
+      "verify": null
+    },
+    {
+      "id": "q010",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q010",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-080"
+      ],
+      "support": 0.9937106918238994,
+      "verify": 0.9840940464779131
+    },
+    {
+      "id": "q010",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-080"
+      ],
+      "support": 0.9937106918238994,
+      "verify": 0.9953904977802386
+    },
+    {
+      "id": "q011",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-081"
+      ],
+      "support": 0.9565217391304348,
+      "verify": 0.9995121458317073
+    },
+    {
+      "id": "q011",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-081"
+      ],
+      "support": 0.7272727272727273,
+      "verify": 0.9992903359201603
+    },
+    {
+      "id": "q011",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-081"
+      ],
+      "support": 0.7272727272727273,
+      "verify": 0.9991959229050713
+    },
+    {
+      "id": "q012",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-082"
+      ],
+      "support": 1.0,
+      "verify": 0.04209258284646916
+    },
+    {
+      "id": "q012",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-082"
+      ],
+      "support": 1.0,
+      "verify": 0.029315678542273266
+    },
+    {
+      "id": "q013",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q013",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-083"
+      ],
+      "support": 0.8727272727272727,
+      "verify": 0.9525749122907906
+    },
+    {
+      "id": "q013",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-083"
+      ],
+      "support": 0.9056603773584906,
+      "verify": 0.9525749348287854
+    },
+    {
+      "id": "q014",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q015",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-079-bis"
+      ],
+      "support": 0.9069767441860465,
+      "verify": 0.9840938443311761
+    },
+    {
+      "id": "q015",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q015",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-079-bis"
+      ],
+      "support": 0.8837209302325582,
+      "verify": 0.9840938643020144
+    },
+    {
+      "id": "q016",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q016",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q016",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q017",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-079-bis"
+      ],
+      "support": 0.9629629629629629,
+      "verify": 0.9982993010521417
+    },
+    {
+      "id": "q017",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-079-bis"
+      ],
+      "support": 0.9629629629629629,
+      "verify": 0.9980732995129289
+    },
+    {
+      "id": "q017",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-079-bis"
+      ],
+      "support": 0.9629629629629629,
+      "verify": 0.9975274303052184
+    },
+    {
+      "id": "q018",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q018",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q019",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "outside_context",
+      "cited": [
+        "art-007"
+      ],
+      "support": 0.4,
+      "verify": null
+    },
+    {
+      "id": "q019",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": false,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-016"
+      ],
+      "support": 0.4666666666666667,
+      "verify": 0.8933115968117564
+    },
+    {
+      "id": "q020",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-084",
+        "art-085",
+        "art-096"
+      ],
+      "support": 0.9603960396039604,
+      "verify": 0.9940890928384458
+    },
+    {
+      "id": "q020",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-084",
+        "art-085",
+        "art-096"
+      ],
+      "support": 0.9603960396039604,
+      "verify": 0.9947799861562916
+    },
+    {
+      "id": "q020",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-084",
+        "art-085",
+        "art-096"
+      ],
+      "support": 0.9603960396039604,
+      "verify": 0.9964064684025127
+    },
+    {
+      "id": "q021",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-085"
+      ],
+      "support": 0.6551724137931034,
+      "verify": 0.7981947348731855
+    },
+    {
+      "id": "q021",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-085"
+      ],
+      "support": 0.6538461538461539,
+      "verify": null
+    },
+    {
+      "id": "q021",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-085"
+      ],
+      "support": 0.9285714285714286,
+      "verify": 0.8175822472013533
+    },
+    {
+      "id": "q022",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-085"
+      ],
+      "support": 0.8461538461538461,
+      "verify": 0.05341631970072844
+    },
+    {
+      "id": "q022",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-085"
+      ],
+      "support": 0.8461538461538461,
+      "verify": 0.06756279877015894
+    },
+    {
+      "id": "q023",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q023",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-087"
+      ],
+      "support": 0.7692307692307693,
+      "verify": 0.14807804779120973
+    },
+    {
+      "id": "q023",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q024",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-088"
+      ],
+      "support": 1.0,
+      "verify": 0.9770231414156721
+    },
+    {
+      "id": "q024",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-088"
+      ],
+      "support": 1.0,
+      "verify": 0.9525758384013979
+    },
+    {
+      "id": "q025",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-054"
+      ],
+      "support": 0.9411764705882353,
+      "verify": 0.8808024563144937
+    },
+    {
+      "id": "q025",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-053"
+      ],
+      "support": 1.0,
+      "verify": 0.46881590072504825
+    },
+    {
+      "id": "q025",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-054"
+      ],
+      "support": 0.9375,
+      "verify": 0.7310743013788233
+    },
+    {
+      "id": "q026",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-090"
+      ],
+      "support": 1.0,
+      "verify": 0.9953905087883878
+    },
+    {
+      "id": "q026",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-090"
+      ],
+      "support": 0.9285714285714286,
+      "verify": 0.9959299336679205
+    },
+    {
+      "id": "q026",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q027",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-092"
+      ],
+      "support": 1.0,
+      "verify": 0.966914568773181
+    },
+    {
+      "id": "q027",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_support",
+      "cited": [
+        "art-092"
+      ],
+      "support": 0.25,
+      "verify": null
+    },
+    {
+      "id": "q027",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_support",
+      "cited": [
+        "art-092"
+      ],
+      "support": 0.2857142857142857,
+      "verify": null
+    },
+    {
+      "id": "q028",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-093"
+      ],
+      "support": 1.0,
+      "verify": 0.7549211704542838
+    },
+    {
+      "id": "q028",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-093"
+      ],
+      "support": 0.8787878787878788,
+      "verify": 0.777305641426066
+    },
+    {
+      "id": "q028",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-093"
+      ],
+      "support": 1.0,
+      "verify": 0.8175794936129629
+    },
+    {
+      "id": "q029",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q029",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-095"
+      ],
+      "support": 0.5789473684210527,
+      "verify": 0.9820143019693891
+    },
+    {
+      "id": "q030",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-098"
+      ],
+      "support": 0.875,
+      "verify": 0.8670390932844227
+    },
+    {
+      "id": "q030",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-098"
+      ],
+      "support": 0.8571428571428571,
+      "verify": 0.9399146372716328
+    },
+    {
+      "id": "q031",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-098"
+      ],
+      "support": 0.7777777777777778,
+      "verify": 0.731063069449605
+    },
+    {
+      "id": "q031",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-098"
+      ],
+      "support": 0.7777777777777778,
+      "verify": 0.7310661502812643
+    },
+    {
+      "id": "q032",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q032",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": true,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-101"
+      ],
+      "support": 0.9166666666666666,
+      "verify": 0.9820141298035295
+    },
+    {
+      "id": "q032",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": true,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-101"
+      ],
+      "support": 0.7692307692307693,
+      "verify": 0.9875685576185897
+    },
+    {
+      "id": "q033",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q033",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q033",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q034",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-107"
+      ],
+      "support": 1.0,
+      "verify": 0.9770234745683237
+    },
+    {
+      "id": "q034",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-107"
+      ],
+      "support": 0.9523809523809523,
+      "verify": 0.979668565632865
+    },
+    {
+      "id": "q034",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-107"
+      ],
+      "support": 0.9166666666666666,
+      "verify": 0.99142275008119
+    },
+    {
+      "id": "q035",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-107"
+      ],
+      "support": 0.8461538461538461,
+      "verify": 0.9933073093488709
+    },
+    {
+      "id": "q035",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-107"
+      ],
+      "support": 0.8461538461538461,
+      "verify": 0.9947800063299083
+    },
+    {
+      "id": "q036",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-109"
+      ],
+      "support": 1.0,
+      "verify": 0.9959299395200144
+    },
+    {
+      "id": "q036",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-109"
+      ],
+      "support": 1.0,
+      "verify": 0.9975274299691274
+    },
+    {
+      "id": "q036",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-109"
+      ],
+      "support": 1.0,
+      "verify": 0.9971991369833101
+    },
+    {
+      "id": "q037",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q037",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q037",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-109"
+      ],
+      "support": 1.0,
+      "verify": 0.09536888750374914
+    },
+    {
+      "id": "q038",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-110"
+      ],
+      "support": 1.0,
+      "verify": 0.8175813845608624
+    },
+    {
+      "id": "q038",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-110"
+      ],
+      "support": 1.0,
+      "verify": 0.7981943450925216
+    },
+    {
+      "id": "q038",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-110"
+      ],
+      "support": 1.0,
+      "verify": 0.7549251690290446
+    },
+    {
+      "id": "q039",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-111"
+      ],
+      "support": 1.0,
+      "verify": 0.9994472241756026
+    },
+    {
+      "id": "q039",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-111"
+      ],
+      "support": 0.8846153846153846,
+      "verify": 0.9991959184696899
+    },
+    {
+      "id": "q039",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-111"
+      ],
+      "support": 0.8846153846153846,
+      "verify": 0.9990889552646003
+    },
+    {
+      "id": "q040",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-109"
+      ],
+      "support": 0.7105263157894737,
+      "verify": null
+    },
+    {
+      "id": "q040",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-109"
+      ],
+      "support": 0.6764705882352942,
+      "verify": null
+    },
+    {
+      "id": "q040",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": false,
+      "gold_cited": true,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-113"
+      ],
+      "support": 0.7142857142857143,
+      "verify": 0.995929926618468
+    },
+    {
+      "id": "q041",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q041",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q042",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-114"
+      ],
+      "support": 1.0,
+      "verify": 0.9953905111056541
+    },
+    {
+      "id": "q042",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-114"
+      ],
+      "support": 1.0,
+      "verify": 0.9964064656838623
+    },
+    {
+      "id": "q042",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-114"
+      ],
+      "support": 1.0,
+      "verify": 0.9933072813415658
+    },
+    {
+      "id": "q043",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q043",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-115"
+      ],
+      "support": 1.0,
+      "verify": 0.99951214836853
+    },
+    {
+      "id": "q043",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-115"
+      ],
+      "support": 0.75,
+      "verify": 0.9995121477365919
+    },
+    {
+      "id": "q044",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q044",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q044",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q045",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-117"
+      ],
+      "support": 0.9166666666666666,
+      "verify": 0.9525759931936716
+    },
+    {
+      "id": "q045",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-117"
+      ],
+      "support": 0.9,
+      "verify": 0.9465993055717162
+    },
+    {
+      "id": "q045",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-117"
+      ],
+      "support": 0.9705882352941176,
+      "verify": 0.9324569439515298
+    },
+    {
+      "id": "q046",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-118"
+      ],
+      "support": 1.0,
+      "verify": 0.8933144491968817
+    },
+    {
+      "id": "q047",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-116"
+      ],
+      "support": 0.9285714285714286,
+      "verify": 0.9940889876572742
+    },
+    {
+      "id": "q047",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-116"
+      ],
+      "support": 0.9333333333333333,
+      "verify": 0.9947799369546191
+    },
+    {
+      "id": "q048",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q048",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q048",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q049",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-151"
+      ],
+      "support": 0.8695652173913043,
+      "verify": 0.998830503311406
+    },
+    {
+      "id": "q049",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q049",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-151"
+      ],
+      "support": 0.8387096774193549,
+      "verify": 0.9989677816897828
+    },
+    {
+      "id": "q050",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-154"
+      ],
+      "support": 1.0,
+      "verify": 0.9324550146939473
+    },
+    {
+      "id": "q050",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-154"
+      ],
+      "support": 1.0,
+      "verify": 0.914903163553154
+    },
+    {
+      "id": "q050",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-154"
+      ],
+      "support": 1.0,
+      "verify": 0.9324556404772333
+    },
+    {
+      "id": "q051",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-155"
+      ],
+      "support": 1.0,
+      "verify": 0.13297515017911948
+    },
+    {
+      "id": "q051",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-155"
+      ],
+      "support": 1.0,
+      "verify": 0.10669966220521146
+    },
+    {
+      "id": "q052",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": true,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-159"
+      ],
+      "support": 1.0,
+      "verify": 0.9796680142774546
+    },
+    {
+      "id": "q052",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": true,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-159"
+      ],
+      "support": 1.0,
+      "verify": 0.9770232011909802
+    },
+    {
+      "id": "q052",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-159"
+      ],
+      "support": 1.0,
+      "verify": 0.9740434245444405
+    },
+    {
+      "id": "q053",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-160"
+      ],
+      "support": 1.0,
+      "verify": 0.9989677747996869
+    },
+    {
+      "id": "q053",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-160"
+      ],
+      "support": 1.0,
+      "verify": 0.998073280583292
+    },
+    {
+      "id": "q053",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-160"
+      ],
+      "support": 1.0,
+      "verify": 0.9980732859109135
+    },
+    {
+      "id": "q054",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q054",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-160"
+      ],
+      "support": 1.0,
+      "verify": 0.9940890081879624
+    },
+    {
+      "id": "q054",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q055",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": false,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-186"
+      ],
+      "support": 0.5,
+      "verify": 0.9706882372495662
+    },
+    {
+      "id": "q055",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-162"
+      ],
+      "support": 0.7,
+      "verify": 0.9399145167316648
+    },
+    {
+      "id": "q055",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": false,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-186"
+      ],
+      "support": 0.5,
+      "verify": 0.9579133470056322
+    },
+    {
+      "id": "q056",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-164"
+      ],
+      "support": 1.0,
+      "verify": 0.9740430829151293
+    },
+    {
+      "id": "q056",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-164"
+      ],
+      "support": 1.0,
+      "verify": 0.9770230849555148
+    },
+    {
+      "id": "q057",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q058",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-188"
+      ],
+      "support": 1.0,
+      "verify": 0.9669145571255036
+    },
+    {
+      "id": "q058",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-188"
+      ],
+      "support": 0.8,
+      "verify": 0.9706882710294609
+    },
+    {
+      "id": "q059",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-037"
+      ],
+      "support": 0.9565217391304348,
+      "verify": 0.9241452068208831
+    },
+    {
+      "id": "q060",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-040"
+      ],
+      "support": 1.0,
+      "verify": 0.9984988561691134
+    },
+    {
+      "id": "q060",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-040"
+      ],
+      "support": 1.0,
+      "verify": 0.9982993154179068
+    },
+    {
+      "id": "q060",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q061",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-033"
+      ],
+      "support": 0.9347826086956522,
+      "verify": 0.9978173083741285
+    },
+    {
+      "id": "q061",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-033"
+      ],
+      "support": 0.8958333333333334,
+      "verify": 0.9975274024479764
+    },
+    {
+      "id": "q061",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-033"
+      ],
+      "support": 0.9148936170212766,
+      "verify": 0.9971991052922331
+    },
+    {
+      "id": "q062",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-028"
+      ],
+      "support": 0.9722222222222222,
+      "verify": 0.9796682045578782
+    },
+    {
+      "id": "q062",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-028"
+      ],
+      "support": 0.9722222222222222,
+      "verify": 0.9959299190910974
+    },
+    {
+      "id": "q062",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-028"
+      ],
+      "support": 0.9607843137254902,
+      "verify": 0.9924228828643199
+    },
+    {
+      "id": "q063",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-147",
+        "art-061"
+      ],
+      "support": 0.9736842105263158,
+      "verify": 0.990291851806212
+    },
+    {
+      "id": "q064",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-064"
+      ],
+      "support": 0.875,
+      "verify": 0.9997694941414439
+    },
+    {
+      "id": "q064",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-064"
+      ],
+      "support": 0.9130434782608695,
+      "verify": 0.9997388113165427
+    },
+    {
+      "id": "q065",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-058"
+      ],
+      "support": 1.0,
+      "verify": 0.7058033337565093
+    },
+    {
+      "id": "q065",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-058"
+      ],
+      "support": 1.0,
+      "verify": 0.6224856332344316
+    },
+    {
+      "id": "q066",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-066"
+      ],
+      "support": 1.0,
+      "verify": 0.9997694946651394
+    },
+    {
+      "id": "q066",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-066"
+      ],
+      "support": 0.9555555555555556,
+      "verify": 0.9998204730709404
+    },
+    {
+      "id": "q066",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-066"
+      ],
+      "support": 1.0,
+      "verify": 0.9998204727819485
+    },
+    {
+      "id": "q067",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-069"
+      ],
+      "support": 1.0,
+      "verify": 0.047436039771198514
+    },
+    {
+      "id": "q067",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-069"
+      ],
+      "support": 1.0,
+      "verify": 0.06756077532946878
+    },
+    {
+      "id": "q067",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-069"
+      ],
+      "support": 1.0,
+      "verify": 0.09536649553476888
+    },
+    {
+      "id": "q068",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-071"
+      ],
+      "support": 1.0,
+      "verify": 0.00091154747985214
+    },
+    {
+      "id": "q069",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-009"
+      ],
+      "support": 1.0,
+      "verify": 0.9579137306834434
+    },
+    {
+      "id": "q069",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-009"
+      ],
+      "support": 1.0,
+      "verify": 0.9770234216602937
+    },
+    {
+      "id": "q070",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-019"
+      ],
+      "support": 0.9555555555555556,
+      "verify": 0.9997694937391514
+    },
+    {
+      "id": "q070",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": false,
+      "gold_cited": true,
+      "key_facts": false,
+      "reason": null,
+      "cited": [
+        "art-019"
+      ],
+      "support": 0.8333333333333334,
+      "verify": 0.9996200163103801
+    },
+    {
+      "id": "q070",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-019"
+      ],
+      "support": 0.9555555555555556,
+      "verify": 0.9997388102679832
+    },
+    {
+      "id": "q071",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q071",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "no_citation",
+      "cited": [],
+      "support": 0.0,
+      "verify": null
+    },
+    {
+      "id": "q071",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q072",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-137"
+      ],
+      "support": 0.75,
+      "verify": 0.9971991059331677
+    },
+    {
+      "id": "q072",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-137"
+      ],
+      "support": 0.7894736842105263,
+      "verify": 0.9924228961111504
+    },
+    {
+      "id": "q072",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-137"
+      ],
+      "support": 0.7619047619047619,
+      "verify": 0.9933072584026228
+    },
+    {
+      "id": "q073",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-138"
+      ],
+      "support": 0.9047619047619048,
+      "verify": 0.9947799340936414
+    },
+    {
+      "id": "q073",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-138"
+      ],
+      "support": 0.875,
+      "verify": 0.9947799256056908
+    },
+    {
+      "id": "q073",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": false,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-138"
+      ],
+      "support": 0.9545454545454546,
+      "verify": 0.9953904767245696
+    },
+    {
+      "id": "q074",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "number_not_grounded",
+      "cited": [
+        "art-229"
+      ],
+      "support": 0.625,
+      "verify": null
+    },
+    {
+      "id": "q074",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "low_verify",
+      "cited": [
+        "art-229-bis"
+      ],
+      "support": 0.5555555555555556,
+      "verify": 0.7057948332427373
+    },
+    {
+      "id": "q074",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-229"
+      ],
+      "support": 0.8,
+      "verify": 0.994088996044065
+    },
+    {
+      "id": "q075",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-229-bis"
+      ],
+      "support": 0.625,
+      "verify": 0.9046556736619514
+    },
+    {
+      "id": "q075",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": false,
+      "correct": false,
+      "gold_cited": null,
+      "key_facts": null,
+      "reason": "model_refusal",
+      "cited": [],
+      "support": null,
+      "verify": null
+    },
+    {
+      "id": "q075",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-229-bis"
+      ],
+      "support": 0.625,
+      "verify": 0.8175873994312154
+    },
+    {
+      "id": "q076",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-234"
+      ],
+      "support": 1.0,
+      "verify": 0.9770233152275228
+    },
+    {
+      "id": "q076",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-234"
+      ],
+      "support": 1.0,
+      "verify": 0.9820143383878186
+    },
+    {
+      "id": "q076",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-234"
+      ],
+      "support": 1.0,
+      "verify": 0.9875686507514361
+    },
+    {
+      "id": "q077",
+      "variant": "perturbed_hamza_alef",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-233"
+      ],
+      "support": 0.8571428571428571,
+      "verify": 0.9978173132990398
+    },
+    {
+      "id": "q077",
+      "variant": "perturbed_ta_marbuta",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-233"
+      ],
+      "support": 0.9090909090909091,
+      "verify": 0.9980732841760794
+    },
+    {
+      "id": "q077",
+      "variant": "perturbed_diacritics",
+      "expected": "answer",
+      "excluded": null,
+      "amended": true,
+      "answered": true,
+      "correct": true,
+      "gold_cited": true,
+      "key_facts": true,
+      "reason": null,
+      "cited": [
+        "art-233"
+      ],
+      "support": 0.8571428571428571,
+      "verify": 0.998830500211926
+    }
+  ]
+}
