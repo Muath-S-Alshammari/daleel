@@ -1,0 +1,62 @@
+{
+  "set": "dev_v1",
+  "questions_sha256": "a8a791d3e090e0363ed30b1579fdef0b6aa4503b7213b20fbd412581ddd5a769",
+  "config_sha256": "812e3ce79815b5c705aff8513f71a35ee44e246571cca1fad902a5f657980b84",
+  "sources": {
+    "allam": {
+      "path": "runs/final_dev_allam.json",
+      "sha256": "331785f2057efcde386a778af95d3019a0ce484725447f63c52a34440aac294e"
+    },
+    "qwen": {
+      "path": "runs/final_dev_qwen.json",
+      "sha256": "2aec264f786b937605e4cba0613c260f2380f3d3d4ffed1a65eab081c1a4b749"
+    }
+  },
+  "comparison": {
+    "a": "allam",
+    "b": "qwen",
+    "test": "exact McNemar, two-sided",
+    "pairs": 27,
+    "a_correct": 22,
+    "b_correct": 24,
+    "a_only": 0,
+    "b_only": 2,
+    "p_value": 0.5
+  },
+  "stages": {
+    "allam": {
+      "before_gate": {
+        "correctly_refused": "15/24",
+        "correct": "15/19",
+        "answered": "19/19"
+      },
+      "g1_g5": {
+        "correctly_refused": "20/24",
+        "correct": "15/19",
+        "answered": "19/19"
+      },
+      "g1_g6": {
+        "correctly_refused": "22/24",
+        "correct": "15/19",
+        "answered": "18/19"
+      }
+    },
+    "qwen": {
+      "before_gate": {
+        "correctly_refused": "20/24",
+        "correct": "17/19",
+        "answered": "18/19"
+      },
+      "g1_g5": {
+        "correctly_refused": "20/24",
+        "correct": "17/19",
+        "answered": "18/19"
+      },
+      "g1_g6": {
+        "correctly_refused": "23/24",
+        "correct": "17/19",
+        "answered": "18/19"
+      }
+    }
+  }
+}
