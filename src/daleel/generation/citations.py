@@ -1,8 +1,12 @@
 """Map citations in a model answer back to article ids, and detect the refusal.
 
-A citation is a bracketed label, [المادة 53] or [المادة 79 مكرر], with Western or Eastern Arabic
-digits and optional parentheses around مكرر. The doubled form المادة [المادة 53] counts once, as
-does any repeat. Bracketed text that mentions المادة but is not a label is reported as unparsed.
+A citation is a bracketed label, [المادة 53] or [المادة 79 مكرر], or the bare number the model
+also writes, [53], المادة [53] or [79 مكرر], with Western or Eastern Arabic digits and optional
+parentheses around مكرر. The doubled form المادة [المادة 53] counts once, as does any repeat. A
+well-formed label that names no corpus article is unknown. Any other bracketed text that holds a
+digit or mentions المادة ([229 أ], [7/3], [المادة 53، 54]) is unparsed.
+
+The answer is a refusal when the refusal sentence appears anywhere in it.
 """
 
 import re
@@ -13,8 +17,8 @@ from typing import Any
 from daleel.generation.prompt import BIS, REFUSAL, label, make_label
 
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2, "‎‏؜")
-CITATION = re.compile(rf"\[\s*المادة\s*([0-9]+)\s*(\(\s*{BIS}\s*\)|{BIS})?\s*\]")
-BRACKETED = re.compile(r"\[[^\[\]]*المادة[^\[\]]*\]")
+CITATION = re.compile(rf"\[\s*(?:المادة\s*)?([0-9]+)\s*(\(\s*{BIS}\s*\)|{BIS})?\s*\]")
+BRACKETED = re.compile(r"\[[^\[\]]*(?:المادة|[0-9])[^\[\]]*\]")
 
 
 @dataclass(frozen=True)
@@ -54,4 +58,4 @@ def normalize_whitespace(text: str) -> str:
 
 
 def is_refusal(text: str) -> bool:
-    return normalize_whitespace(text) == REFUSAL
+    return REFUSAL in normalize_whitespace(text)

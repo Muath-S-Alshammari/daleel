@@ -1,6 +1,6 @@
 {
   "dev": "dev_v1.jsonl",
-  "dev_sha256": "008b8ffaa568c0b0c1280fc5201ac7345b473a3536bb489046fad23977ace380",
+  "dev_sha256": "287bad79bee9c705350b7174ccbc5ae9ce0bf2926943c7ff1fec77020647b658",
   "lines": 27,
   "counts": {
     "total": 27,
@@ -14,7 +14,7 @@
       "out_of_domain": 1
     },
     "amended": 6,
-    "twin": 19
+    "twin": 18
   },
   "labor_law_sha256": "09610d979cde3c7364ec727b30c7d362b141733420d710bf63c566a9ccce159b"
 }

@@ -48,7 +48,9 @@ def build_index(
     return DenseIndex(articles, encoder, chunk_tokens, exclude=exclude, cache=cache)
 
 
-def retrieve(index: DenseIndex, questions: Sequence[str], k: int = GENERATION_K) -> list[list[Hit]]:
+def retrieve(
+    index: DenseIndex, questions: Sequence[str], k: int | None = GENERATION_K
+) -> list[list[Hit]]:
     return index.search_many(questions, k)
 
 
