@@ -51,6 +51,35 @@ def test_first_failing_check_refuses(output: str, reason: str) -> None:
     assert v.final == REFUSAL
 
 
+GROUNDED = "يبلغ صاحب العمل مكتب العمل خلال ٧ أيام [المادة 16]."
+
+
+def test_low_verify_refuses_an_answer_that_passed_g1_to_g5() -> None:
+    passed = verdict(GROUNDED)
+    v = gate.verify_gate(passed, 0.79)
+    assert (v.reason, v.final, v.answered) == (gate.LOW_VERIFY, REFUSAL, False)
+    assert (v.cited, v.support) == (passed.cited, passed.support)
+
+
+@pytest.mark.parametrize("score", [gate.MIN_VERIFY, 0.94, None])
+def test_verify_at_or_above_the_threshold_or_missing_keeps_the_answer(score: float | None) -> None:
+    passed = verdict(GROUNDED)
+    assert gate.verify_gate(passed, score) == passed
+
+
+@pytest.mark.parametrize(
+    "output", ["يبلغ خلال سبعة أيام.", f"لا يوجد. {REFUSAL}", "يبلغ خلال 15 يوما [المادة 16]."]
+)
+def test_verify_never_overrides_an_earlier_refusal(output: str) -> None:
+    refused = verdict(output)
+    assert gate.verify_gate(refused, 0.0) == refused
+
+
+def test_min_verify_is_the_dev_tuned_value() -> None:
+    assert gate.MIN_VERIFY == 0.80
+    assert "G6 low_verify refuses verify_score < 0.8" in gate.THRESHOLD_NOTE
+
+
 def test_checks_run_in_order() -> None:
     v = verdict("يدفع خمسة عشر يومًا [المادة 97] [7/3]")
     assert v.reason == gate.UNPARSED_OR_UNKNOWN

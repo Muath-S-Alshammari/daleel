@@ -10,14 +10,17 @@ G3 outside_context       a cited article was not in the context given to the mod
 G4 number_not_grounded   a quantity in the answer is in no cited article, with the same value
 G5 low_support           under MIN_SUPPORT of the answer's content tokens are in the cited
                          articles, or the answer has no content tokens
+G6 low_verify            the verifier score is under MIN_VERIFY; only with rescore --verify and
+                         only for an answer that passed G1-G5 (verify_gate)
 
-Relevance, the retriever's cosine between the question and the best cited article, is logged by
+The G6 score comes from a second ALLaM pass in daleel.generation.verify. Relevance, the
+retriever's cosine between the question and the best cited article, is logged by
 daleel.generation.rescore but gates nothing: on dev it does not separate the two groups.
 """
 
 import re
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from daleel.generation.citations import is_refusal, parse_citations
@@ -32,14 +35,21 @@ OUTSIDE_CONTEXT = "outside_context"
 NUMBER_NOT_GROUNDED = "number_not_grounded"
 LOW_SUPPORT = "low_support"
 CHECKS = (NO_CITATION, UNPARSED_OR_UNKNOWN, OUTSIDE_CONTEXT, NUMBER_NOT_GROUNDED, LOW_SUPPORT)
+LOW_VERIFY = "low_verify"
 
 # Dev-tuned on dev_v1 with the ALLaM baseline: should-answer support ranged 0.538 to 1.000, and
 # one should-refuse answer passed G1-G4 at 0.182. Not tuned on the golden set.
 MIN_SUPPORT = 0.35
+# Dev-tuned on dev_v1 with the ALLaM baseline, not on golden: among answers that passed G1-G5
+# the lowest correct one scored 0.940 and the highest should-refuse one caught 0.651. The
+# log-odds midpoint of the two is 0.84 and 0.80 sits near it. Not raised toward 0.94: a 0.025
+# margin over 19 should-answer records would be overfitting.
+MIN_VERIFY = 0.80
 THRESHOLD_NOTE = (
     f"thresholds (dev-tuned on dev_v1, not golden): G5 low_support refuses support < "
-    f"{MIN_SUPPORT}; relevance is logged only, no threshold (should-answer and should-refuse "
-    "ranges overlap on dev)"
+    f"{MIN_SUPPORT}; G6 low_verify refuses verify_score < {MIN_VERIFY} (only with --verify); "
+    "relevance is logged only, no threshold (should-answer and should-refuse ranges overlap on "
+    "dev)"
 )
 
 BRACKETS = re.compile(r"\[[^\[\]]*\]")
@@ -124,3 +134,10 @@ def check(
         support=share,
         **parsed,
     )
+
+
+def verify_gate(verdict: Verdict, verify_score: float | None) -> Verdict:
+    """G6: refuse an answer that passed G1-G5 when its verifier score is under MIN_VERIFY."""
+    if not verdict.answered or verify_score is None or verify_score >= MIN_VERIFY:
+        return verdict
+    return replace(verdict, reason=LOW_VERIFY, final=REFUSAL)
