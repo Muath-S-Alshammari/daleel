@@ -42,7 +42,10 @@ MODELS = (
     ),
 )
 MODELS_BY_ID = {m.model_id: m for m in MODELS}
-DEFAULT_MODEL = MODELS[0].model_id
+# Switched from ALLaM after the golden run, where Qwen was correct on every discordant question.
+# A post-hoc change: configs/final_eval.json still records ALLaM as the pre-registered primary.
+# The G6 verifier stays ALLaM (daleel.generation.verify), the model its threshold was tuned with.
+DEFAULT_MODEL = "Qwen/Qwen3.5-9B"
 
 
 @dataclass(frozen=True)
