@@ -69,6 +69,11 @@ GATE_TEXT = {
         "refused when P(yes) / (P(yes) + P(no)) is under {min_verify}"
     ),
 }
+# Display names for README text; each full model id is given once, in the pipeline block.
+DISPLAY = {
+    "humain-ai/ALLaM-7B-Instruct-preview": "ALLaM",
+    "Qwen/Qwen3.5-9B": "Qwen",
+}
 STAGES = {"before_gate": "before gate", "g1_g5": "G1-G5", "g1_g6": "G1-G6"}
 ANSWER_METRICS = ("correct", "answered", "citation_accuracy", "key_fact_accuracy")
 ALPHA = 0.05
@@ -160,7 +165,15 @@ def load(root: Path) -> Inputs:
 
 
 def short(model_id: str) -> str:
-    return model_id.rsplit("/", 1)[-1]
+    if model_id not in DISPLAY:
+        raise ReportError(f"no display name for {model_id}")
+    return DISPLAY[model_id]
+
+
+def short_configs(a: str, b: str) -> tuple[str, str]:
+    """Retriever config names cut to their family (me5, bm25), kept whole if that is ambiguous."""
+    fa, fb = a.split("-", 1)[0], b.split("-", 1)[0]
+    return (fa, fb) if fa != fb else (a, b)
 
 
 def rate(m: Mapping[str, Any]) -> str:
@@ -308,6 +321,7 @@ def retrieval_section(inp: Inputs) -> list[str]:
         )
     n = comp["metrics"][selected]["overall"]["n"]
     test = comp["mcnemar"]
+    a, b = short_configs(test["a"], test["b"])
     return [
         "### Retrieval",
         "",
@@ -317,7 +331,7 @@ def retrieval_section(inp: Inputs) -> list[str]:
         *table(["Config", "R@1", "R@3", "R@5 [95% CI]", "R@10", "MRR@10"], rows),
         "",
         f"Exact McNemar on R@5, {test['a']} vs {test['b']}: {test['a_only']} questions found only"
-        f" by {test['a']}, {test['b_only']} only by {test['b']}, p = {pvalue(test['p_value'])}.",
+        f" by {a}, {test['b_only']} only by {b}, p = {pvalue(test['p_value'])}.",
         "",
         *(f"Note: {note}" for note in comp["limitations"]),
     ]
