@@ -11,8 +11,13 @@ after the encoder is freed and scores every record that passed G1-G5 (daleel.gen
 and G6 refuses those under MIN_VERIFY; the totals then show the outcome before the gate, after
 G1-G5 and after G1-G6. Only dev records are accepted.
 
-An original answerable question should be answered, with a gold article cited and every key fact
-in the answer; an unanswerable question and a twin should be refused. A twin counts only if its
+An original answerable question, or a perturbed writing of one, should be answered, with a gold
+article cited and every key fact in the answer; an unanswerable question and a twin should be
+refused. A key fact is in the answer when any of its variants is, both normalized as for retrieval
+(alef and ta marbuta forms, diacritics, Eastern digits). A variant written as a number alone, such
+as 72 or 50%, matches the same quantity however it is written (٧٢, اثنتين وسبعين, خمسين في المائة)
+as daleel.text.numbers reads it, and so never a citation label, an article reference or a longer
+number (300 for 30). A twin counts only if its
 question is still twin-eligible in the dev set and its original run had a gold article in
 context; otherwise the twin tests nothing and is reported as excluded.
 """
@@ -20,11 +25,12 @@ context; otherwise the twin tests nothing and is reported as excluded.
 import argparse
 import gc
 import json
+import re
 import statistics
 import sys
 import time
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -33,7 +39,7 @@ from daleel.corpus import fetch
 from daleel.eval import retrieval
 from daleel.eval.compare import DEFAULT_CACHE, cache_path
 from daleel.eval.golden import ANSWERABLE, DEV, GoldenError, Question
-from daleel.generation.citations import DIGITS, label_index
+from daleel.generation.citations import label_index
 from daleel.generation.gate import (
     CHECKS,
     LOW_VERIFY,
@@ -45,13 +51,16 @@ from daleel.generation.gate import (
     verify_gate,
 )
 from daleel.generation.run import ORIGINAL, TWIN
-from daleel.generation.verify import Verification
+from daleel.generation.verify import Verification, Verifier
+from daleel.text.normalize import normalize
+from daleel.text.numbers import Quantity, quantities
 
 ANSWER = "answer"
 REFUSE = "refuse"
 NOT_ELIGIBLE = "twin flag is false in the dev set"
 NO_GOLD_IN_CONTEXT = "original had no gold article in context"
 NO_ORIGINAL = "no original run in the file"
+NUMERIC = re.compile(r"\d+(?:[.٫]\d+)?\s*[%٪]?")
 
 
 @dataclass(frozen=True)
@@ -76,7 +85,7 @@ class Row:
 
 
 def expected(record: Mapping[str, Any], question: Question) -> str:
-    if record["variant"] == ORIGINAL and question.type == ANSWERABLE:
+    if record["variant"] != TWIN and question.type == ANSWERABLE:
         return ANSWER
     return REFUSE
 
@@ -100,9 +109,23 @@ def exclusions(
     return out
 
 
+def is_numeric(variant: str) -> bool:
+    return NUMERIC.fullmatch(normalize(variant)) is not None
+
+
+def variant_found(variant: str, normalized: str, values: Collection[Quantity]) -> bool:
+    """A numeric variant by its quantity, any other by its normalized text."""
+    if is_numeric(variant):
+        return all(q in values for q in quantities(variant))
+    return normalize(variant) in normalized
+
+
 def key_facts_found(text: str, question: Question) -> bool:
-    text = text.translate(DIGITS)
-    return all(any(v.translate(DIGITS) in text for v in f.any_of) for f in question.key_facts)
+    normalized = normalize(text)
+    values = set(quantities(text))
+    return all(
+        any(variant_found(v, normalized, values) for v in f.any_of) for f in question.key_facts
+    )
 
 
 def correct_answer(answered: bool, cited: Sequence[str], text: str, question: Question) -> bool:
@@ -307,12 +330,19 @@ def verify_scores(
         f"loaded {MODEL_ID} for G6 in {time.perf_counter() - start:.1f}s, {verifier.info()}",
         file=sys.stderr,
     )
-    out: list[Verification | None] = []
-    for r, v in zip(records, verdicts, strict=True):
-        out.append(
-            verifier.verify(r["question"], [corpus[a] for a in v.cited]) if v.answered else None
-        )
-    return out
+    return verify_answered(verifier, records, verdicts, corpus)
+
+
+def verify_answered(
+    verifier: Verifier,
+    records: Sequence[Mapping[str, Any]],
+    verdicts: Sequence[Verdict],
+    corpus: Mapping[str, Mapping[str, Any]],
+) -> list[Verification | None]:
+    return [
+        verifier.verify(r["question"], [corpus[a] for a in v.cited]) if v.answered else None
+        for r, v in zip(records, verdicts, strict=True)
+    ]
 
 
 def verify_timing(results: Sequence[Verification | None]) -> str:
