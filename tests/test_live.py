@@ -4,6 +4,7 @@ import logging
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from test_pipeline import FakeGenerator
@@ -202,6 +203,42 @@ def test_models_do_not_load_unless_asked(monkeypatch) -> None:
 def test_a_failed_load_leaves_live_answering_off(monkeypatch) -> None:
     monkeypatch.setattr(live, "LoadedModels", Recorder(error=OSError("no such repo")))
     assert live.load_models(zero_gpu=True) is None
+
+
+@pytest.mark.parametrize("zero_gpu", [True, False])
+def test_the_capture_check_is_replaced_only_on_zerogpu(monkeypatch, zero_gpu: bool) -> None:
+    original = Recorder(result=True)
+    cuda = SimpleNamespace(is_current_stream_capturing=original)
+    monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(cuda=cuda))
+    live.keep_driver_untouched(zero_gpu)
+    assert (cuda.is_current_stream_capturing is not original) == zero_gpu
+    assert cuda.is_current_stream_capturing() is not zero_gpu
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_encoding_reaches_the_driver_only_without_the_fix(monkeypatch, fixed: bool) -> None:
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    # transformers swallows the error, so the calls are what shows that the driver was reached.
+    driver = Recorder(error=RuntimeError("No CUDA GPUs are available"))
+    monkeypatch.setattr(torch.cuda, "is_current_stream_capturing", driver)
+    config = transformers.XLMRobertaConfig(
+        vocab_size=32,
+        hidden_size=8,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=16,
+        max_position_embeddings=16,
+    )
+    model = transformers.XLMRobertaModel(config).eval()
+    assert model.config._attn_implementation == "sdpa"
+    live.keep_driver_untouched(zero_gpu=fixed)
+    with torch.inference_mode():
+        model(
+            input_ids=torch.tensor([[0, 5, 6, 2], [0, 7, 2, 1]]),
+            attention_mask=torch.tensor([[1, 1, 1, 1], [1, 1, 1, 0]]),
+        )
+    assert bool(driver.calls) is not fixed
 
 
 def test_swapped_models_hold_one_at_a_time(monkeypatch) -> None:

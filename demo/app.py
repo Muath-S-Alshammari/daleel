@@ -252,6 +252,8 @@ LAUNCH_OPTIONS = {
 SearchFn = Callable[[str], Sequence[tuple[Mapping[str, Any], float]]]
 
 RESULTS = load_results()
+# Before any model is loaded or any text is encoded.
+live.keep_driver_untouched(spaces.config.Config.zero_gpu)
 # At module level, as ZeroGPU needs: the weights are packed when the app launches.
 MODELS = live.load_models(spaces.config.Config.zero_gpu)
 
@@ -723,8 +725,14 @@ def build_demo(
     return demo
 
 
-def main() -> None:
+def setup_logging() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    # At INFO httpx logs request URLs, which hold visitor IPs and ZeroGPU tokens on the Space.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+def main() -> None:
+    setup_logging()
     start = time.perf_counter()
     index = load_index(RESULTS.corpus, RESULTS.corpus_sha256)
     seconds = time.perf_counter() - start

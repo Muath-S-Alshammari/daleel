@@ -1,5 +1,7 @@
 import dataclasses
 import importlib
+import importlib.util
+import logging
 import sys
 from pathlib import Path
 
@@ -277,6 +279,30 @@ def test_ask_endpoint_returns_json(results):
 
 def test_no_models_load_outside_zerogpu():
     assert app.MODELS is None
+
+
+@pytest.mark.parametrize("zero_gpu", [True, False])
+def test_the_driver_fix_comes_before_the_models(monkeypatch, results, zero_gpu):
+    calls = []
+    monkeypatch.setattr(app.spaces.config.Config, "zero_gpu", zero_gpu)
+    monkeypatch.setattr(data, "load_results", lambda: results)
+    monkeypatch.setattr(live, "keep_driver_untouched", lambda on: calls.append(("fix", on)))
+    monkeypatch.setattr(live, "load_models", lambda on: calls.append(("load", on)))
+    spec = importlib.util.spec_from_file_location("app_again", DEMO / "app.py")
+    spec.loader.exec_module(importlib.util.module_from_spec(spec))
+    assert calls == [("fix", zero_gpu), ("load", zero_gpu)]
+
+
+def test_logging_setup_drops_httpx_request_lines(caplog):
+    caplog.set_level(logging.INFO)
+    caplog.set_level(logging.NOTSET, logger="httpx")
+    httpx_logger = logging.getLogger("httpx")
+    httpx_logger.info("before")
+    app.setup_logging()
+    httpx_logger.info("HTTP Request: POST http://device-api/schedule?token=secret")
+    httpx_logger.warning("a warning")
+    app.logger.info("a demo line")
+    assert caplog.messages == ["before", "a warning", "a demo line"]
 
 
 def test_page_has_every_tab_footer_and_first_record(results):

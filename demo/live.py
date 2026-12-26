@@ -235,6 +235,20 @@ class SwappedModels:
         return Verifier(self.load(saved.VERIFIER))
 
 
+def keep_driver_untouched(zero_gpu: bool) -> None:
+    """On ZeroGPU, keep the main process, which has no GPU, from initializing the CUDA driver.
+
+    transformers calls torch.cuda.is_current_stream_capturing on every encode, also on CPU.
+    ZeroGPU's emulation does not cover it, so the real driver fails to initialize and every forked
+    GPU worker inherits the failure. The demo never captures CUDA graphs, so False is always right.
+    """
+    if not zero_gpu:
+        return
+    import torch
+
+    torch.cuda.is_current_stream_capturing = lambda: False
+
+
 def load_models(zero_gpu: bool) -> Models | None:
     """The live models, or None when this machine does not run them."""
     if not zero_gpu and os.environ.get(LOCAL_SWITCH) != "1":
