@@ -58,6 +58,11 @@ MODELS = (
 MODELS_BY_NAME = {m.name: m for m in MODELS}
 
 
+def encoder_fingerprint(spec: ModelSpec, precision: str) -> str:
+    """What document vectors depend on besides their texts; known without loading the model."""
+    return f"{spec.model_id}@{spec.revision} {precision} max_seq_length={spec.max_seq_length}"
+
+
 class SentenceTransformerEncoder:
     """Encoder on one device; documents get no prompt, as every model card specifies.
 
@@ -92,8 +97,7 @@ class SentenceTransformerEncoder:
 
     @property
     def fingerprint(self) -> str:
-        s = self.spec
-        return f"{s.model_id}@{s.revision} {self.precision} max_seq_length={s.max_seq_length}"
+        return encoder_fingerprint(self.spec, self.precision)
 
     def _encode(self, texts: Sequence[str], prompt: str | None) -> np.ndarray:
         return self.model.encode(

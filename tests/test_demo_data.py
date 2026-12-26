@@ -2,6 +2,7 @@ import dataclasses
 import importlib
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -195,6 +196,55 @@ def test_load_index_runs_on_cpu_in_fp32_and_caches(monkeypatch, tmp_path):
     assert calls == [("me5-large-instruct", {"device": "cpu", "precision": "fp32"})] * 2
     assert (first.from_cache, second.from_cache) == (False, True)
     assert len(list((tmp_path / "cache").glob("*.npz"))) == 1
+
+
+def test_shipped_vectors_are_used_only_when_they_match(monkeypatch, tmp_path, caplog):
+    monkeypatch.setattr(encoders, "SentenceTransformerEncoder", lambda spec, **kw: FakeEncoder())
+    corpus = {a["article_id"]: a for a in ARTICLES}
+    data.load_index(corpus, "0" * 64, root=tmp_path)
+    shipped = data.vectors_path("0" * 64, tmp_path / data.VECTORS_DIR)
+    shipped.parent.mkdir(parents=True)
+    data.vectors_path("0" * 64, tmp_path / data.CACHE_DIR).rename(shipped)
+    assert data.load_index(corpus, "0" * 64, root=tmp_path).from_cache
+    assert caplog.text == ""
+    changed = {**corpus, "art-001": {**corpus["art-001"], "text": "fine"}}
+    assert not data.load_index(changed, "0" * 64, root=tmp_path).from_cache
+    assert "do not match" in caplog.text
+
+
+def test_searcher_never_encodes_on_the_calling_thread():
+    corpus = {a["article_id"]: a for a in ARTICLES}
+    encoder = FakeEncoder()
+    threads = []
+    encode = encoder.encode_queries
+
+    def recorded(texts):
+        threads.append(threading.current_thread())
+        return encode(texts)
+
+    encoder.encode_queries = recorded
+    find = data.searcher(DenseIndex(ARTICLES, encoder), corpus)
+    assert [a["article_id"] for a, _ in find("annual leave")][0] == "art-002"
+    find("fine")
+    assert len(set(threads)) == 1
+    assert threading.current_thread() not in threads
+
+
+def test_examples_are_dev_questions():
+    lines = data.read_lines(data.ROOT / "data" / "dev" / "dev_v1.jsonl")
+    questions = {r["id"]: r for r in lines}
+    assert data.example_questions() == [questions[i]["question"] for i in data.EXAMPLE_IDS]
+    assert 4 <= len(data.EXAMPLE_IDS) <= 5
+    assert "d022" not in data.EXAMPLE_IDS
+    assert any(questions[i]["type"] == "unanswerable" for i in data.EXAMPLE_IDS)
+
+
+def test_live_config_check(results):
+    assert data.config_problems(results) == []
+    gate = {**results.config["gate"], "min_verify": 0.5}
+    changed = dataclasses.replace(results, config={**results.config, "gate": gate})
+    [problem] = data.config_problems(changed)
+    assert problem.startswith("gate.min_verify")
 
 
 def test_data_imports_neither_gradio_nor_torch():

@@ -21,6 +21,7 @@ dependencies = [
 demo = [
     { include-group = "embed" },
     "gradio>=6.34.0",
+    "spaces==0.52.1",
 ]
 dev = [
     "pytest",

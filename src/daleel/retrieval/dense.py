@@ -36,8 +36,9 @@ def normalize_rows(matrix: np.ndarray) -> np.ndarray:
     return matrix / np.where(norms == 0, 1, norms)
 
 
-def fingerprint(encoder: Encoder, texts: Sequence[str]) -> str:
-    digest = hashlib.sha256(encoder.fingerprint.encode("utf-8"))
+def vectors_key(encoder_fingerprint: str, texts: Sequence[str]) -> str:
+    """sha256 over the encoder (model, revision, precision) and every text."""
+    digest = hashlib.sha256(encoder_fingerprint.encode("utf-8"))
     for text in texts:
         digest.update(b"\0" + text.encode("utf-8"))
     return digest.hexdigest()
@@ -47,7 +48,7 @@ def document_vectors(
     encoder: Encoder, texts: Sequence[str], cache: Path | None = None
 ) -> tuple[np.ndarray, bool]:
     """Return normalized vectors for texts and whether they came from the cache file."""
-    key = fingerprint(encoder, texts)
+    key = vectors_key(encoder.fingerprint, texts)
     if cache is not None and cache.is_file():
         with np.load(cache) as data:
             if str(data["fingerprint"]) == key:

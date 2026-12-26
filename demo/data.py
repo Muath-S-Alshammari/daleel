@@ -6,19 +6,24 @@ the verifier scores stored in final_<name>.json, so no model runs. Headline numb
 final_<name>.json as written.
 
 Search uses the retriever of configs/final_eval.json through daleel.retrieval, on CPU in fp32.
-Article vectors are computed once and cached under .cache/demo.
+Article vectors are computed once and cached under .cache/demo; the Space package ships that file
+in data/vectors. Vectors are used only when their sha256 key, over the encoder's model, revision
+and precision and every indexed text, matches; otherwise they are computed again.
 """
 
 import json
+import logging
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from daleel.eval import final
+from daleel.eval import final, retrieval
 from daleel.eval.compare import GENERATION_K, cache_path
 from daleel.eval.final import PERTURBED, Outcome
+from daleel.eval.golden import DEV, GOLDEN
 from daleel.generation import rescore
 from daleel.generation.gate import CHECKS, LOW_VERIFY, MODEL_REFUSAL, Verdict
 from daleel.generation.pipeline import build_index, retrieve, selected_retriever
@@ -28,10 +33,16 @@ from daleel.generation.verify import Verification
 from daleel.report import default_name, golden_inputs
 from daleel.retrieval.dense import DenseIndex
 
+logger = logging.getLogger(__name__)
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = Path("configs") / "final_eval.json"
 GENERATION = Path("results") / "generation"
 CACHE_DIR = Path(".cache") / "demo"
+VECTORS_DIR = Path("data") / "vectors"
+PRECISION = "fp32"
+# Dev questions offered as examples; in the dev run the last two were refused.
+EXAMPLE_IDS = ("d003", "d008", "d001", "d020", "d025")
 
 # Record sets of the browser.
 ANSWERABLE_SET = "answerable"
@@ -213,6 +224,22 @@ def comparison(results: Results) -> Mapping[str, Any]:
     return found[0]
 
 
+def config_problems(results: Results) -> list[str]:
+    """Where configs/final_eval.json and the code or data that answers live disagree."""
+    questions_sha = results.reports[results.default]["questions_sha256"]
+    return final.config_problems(results.config, GOLDEN, questions_sha, results.corpus_sha256)
+
+
+def example_questions(root: Path = ROOT) -> list[str]:
+    by_id = {q.id: q.question for q in retrieval.load_inputs(root / "data", DEV).records}
+    return [by_id[i] for i in EXAMPLE_IDS]
+
+
+def vectors_path(corpus_sha256: str, folder: Path) -> Path:
+    spec, chunk_tokens = selected_retriever()
+    return cache_path(folder, spec, chunk_tokens, corpus_sha256)
+
+
 def load_index(
     corpus: Mapping[str, Mapping[str, Any]],
     corpus_sha256: str,
@@ -222,10 +249,14 @@ def load_index(
     """The final retriever on CPU. Needs the embed group; downloads the encoder once."""
     from daleel.retrieval.encoders import SentenceTransformerEncoder
 
-    spec, chunk_tokens = selected_retriever()
-    encoder = SentenceTransformerEncoder(spec, device="cpu", precision="fp32")
-    cache = cache_path(root / cache_dir, spec, chunk_tokens, corpus_sha256)
-    return build_index(corpus.values(), encoder, cache=cache)
+    spec, _ = selected_retriever()
+    encoder = SentenceTransformerEncoder(spec, device="cpu", precision=PRECISION)
+    shipped = vectors_path(corpus_sha256, root / VECTORS_DIR)
+    cache = shipped if shipped.is_file() else vectors_path(corpus_sha256, root / cache_dir)
+    index = build_index(corpus.values(), encoder, cache=cache)
+    if cache == shipped and not index.from_cache:
+        logger.warning("the shipped vectors do not match the corpus and encoder; computed again")
+    return index
 
 
 def search(
@@ -237,3 +268,15 @@ def search(
     """Top k articles for a question, each with its score, best first."""
     [hits] = retrieve(index, [question], k)
     return [(corpus[h.article_id], h.score) for h in hits]
+
+
+def searcher(
+    index: DenseIndex, corpus: Mapping[str, Mapping[str, Any]]
+) -> Callable[[str], list[tuple[Mapping[str, Any], float]]]:
+    """search on one thread of its own.
+
+    ZeroGPU forks its worker from the thread that handles the request. A thread that has run the
+    encoder owns an OpenMP pool that does not survive a fork, and the worker can hang on it.
+    """
+    encoder_thread = ThreadPoolExecutor(1, thread_name_prefix="encoder")
+    return lambda question: encoder_thread.submit(search, index, corpus, question).result()
