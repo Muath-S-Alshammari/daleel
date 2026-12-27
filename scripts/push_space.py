@@ -3,6 +3,7 @@
 uv run --group demo python scripts/push_space.py               every check, no network
 uv run --group demo python scripts/push_space.py --stage DIR   also write the package to DIR
 uv run --group demo python scripts/push_space.py --push        real upload, maintainer only
+    --push --allow-public                                      also when the Space is public
 
 The package is the explicit allowlist FILES and nothing else. Every mode checks it first: no local
 paths or tokens, exact pins that agree with what the ZeroGPU build installs, preloaded models at
@@ -10,8 +11,8 @@ the revisions the code loads, the frozen data files, and article vectors made fr
 this encoder revision. The vectors come from .cache/demo, which the demo fills on its first start.
 
 --push needs a clean git tree. It uses the existing local login, which huggingface_hub finds by
-itself; this script never reads or prints it. The Space is created private, and a Space that
-exists and is not private is refused.
+itself; this script never reads or prints it. A new Space is always created private. A Space that
+exists and is public is refused unless --allow-public is given. Visibility is never changed.
 """
 
 import argparse
@@ -246,7 +247,7 @@ def git(*args: str) -> str:
     return done.stdout.strip()
 
 
-def push(package: Package) -> int:
+def push(package: Package, allow_public: bool = False) -> int:
     from huggingface_hub import CommitOperationAdd, HfApi, SpaceHardware
     from huggingface_hub.errors import RepositoryNotFoundError
 
@@ -263,8 +264,8 @@ def push(package: Package) -> int:
         exists, private = True, api.space_info(SPACE_ID).private
     except RepositoryNotFoundError:
         exists, private = False, None
-    if exists and private is not True:
-        print(f"REFUSED: {SPACE_ID} exists and is not private")
+    if exists and private is not True and not allow_public:
+        print(f"REFUSED: {SPACE_ID} exists and is not private; --allow-public updates it as it is")
         return 1
     if not exists:
         api.create_repo(
@@ -301,9 +302,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--push", action="store_true", help="really upload; default is a dry run")
     mode.add_argument("--stage", type=Path, metavar="DIR", help="write the package to an empty DIR")
+    parser.add_argument(
+        "--allow-public", action="store_true", help="with --push: update a Space that is public"
+    )
     args = parser.parse_args(argv)
+    if args.allow_public and not args.push:
+        parser.error("--allow-public needs --push")
 
-    print(f"target: https://huggingface.co/spaces/{SPACE_ID} (space, gradio, private=True)")
+    print(f"target: https://huggingface.co/spaces/{SPACE_ID} (gradio; private when created)")
     try:
         package = read_package()
     except FileNotFoundError as exc:
@@ -321,7 +327,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         " model revisions, frozen data, article vectors"
     )
     if args.push:
-        return push(package)
+        return push(package, args.allow_public)
     if args.stage:
         stage(package, args.stage)
         print(f"wrote the package to {args.stage}")

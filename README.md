@@ -1,10 +1,16 @@
 # Daleel (دليل)
 
+[![CI](https://github.com/Muath-S-Alshammari/daleel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Muath-S-Alshammari/daleel/actions/workflows/ci.yml)
+
+[Live demo](https://huggingface.co/spaces/Muath-S-Alshammari/daleel-demo) on Hugging Face Spaces.
+
 Daleel answers Arabic questions about the Saudi Labor Law (نظام العمل). Every answer cites the
 articles it relies on, and the system refuses when the retrieved articles do not support an
 answer.
 
 Status: research prototype, evaluated once on a frozen test set.
+
+![The demo page in Arabic: a question about when a fixed-term contract becomes indefinite, the answer citing Article 55, and the text of that article](docs/images/demo.png)
 
 ## At a glance
 
@@ -308,6 +314,9 @@ two thirds of the award after more than five and under ten years of service.
 
 ## Live demo
 
+The demo runs at <https://huggingface.co/spaces/Muath-S-Alshammari/daleel-demo>.
+ZeroGPU gives each visitor a small daily GPU quota; the other two tabs work without it.
+
 `demo/app.py` is a Gradio page in Arabic with three tabs: ask a question, browse the final
 evaluation record by record, and search the articles. The first tab runs the pipeline above:
 retrieval on CPU, then one GPU call for the generator, G1-G5 and the G6 verifier. An answer is
@@ -364,3 +373,9 @@ uv run python -m daleel.report --check                    # fail if they are out
 
 `uv run python -m daleel.corpus.fetch` downloads the sources again. The golden run
 (`daleel.eval.final --set golden --confirm-final`) is done and stops when its results exist.
+
+## License
+
+The code is under the [MIT License](LICENSE). The text of the law comes from the official sources
+listed in [data/sources.json](data/sources.json) and is not covered by it. The models keep their own
+licenses.

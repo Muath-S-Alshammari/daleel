@@ -4,6 +4,8 @@ uv run python scripts/summarize_smoke.py PATH_TO_zerogpu_report.json
 
 The report itself is not committed. The summary keeps versions, GPU, timings and the comparison of
 each case with the local reference run, and the report's sha256. It leaves out the output texts.
+The report counts a case where G6 did not run as g6_identical; the summary counts only the cases
+with a G6 score and records how many there are as g6_cases.
 """
 
 import argparse
@@ -40,6 +42,19 @@ def pick(source: Mapping[str, Any], keys: Sequence[str]) -> dict[str, Any]:
     return {k: source[k] for k in keys}
 
 
+def with_g6_counts(
+    summary: Mapping[str, Any], results: Sequence[Mapping[str, Any]]
+) -> dict[str, Any]:
+    """The report's summary with g6_identical counted over the cases that have a G6 score."""
+    scored = [r for r in results if r["g6_score"] is not None]
+    identical = sum(r["comparison"]["g6_identical"] for r in scored)
+    return {
+        **summary,
+        "same_as_reference": {**summary["same_as_reference"], "g6_identical": identical},
+        "g6_cases": len(scored),
+    }
+
+
 def summarize(raw: bytes) -> dict[str, Any]:
     report = json.loads(raw.decode("utf-8-sig"))
     results = report["results"]
@@ -65,7 +80,7 @@ def summarize(raw: bytes) -> dict[str, Any]:
             }
             for role in ("generator", "verifier")
         },
-        "summary": report["summary"],
+        "summary": with_g6_counts(report["summary"], results),
         "cases": [
             {
                 "id": r["id"],

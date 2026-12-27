@@ -3,6 +3,7 @@ name = "daleel"
 version = "0.1.0"
 description = "Arabic Q&A over Saudi labor law that answers only with cited articles."
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "Muath Alshammari", email = "223996249+Muath-S-Alshammari@users.noreply.github.com" }
 ]
@@ -14,6 +15,9 @@ dependencies = [
     "pypdf>=7.4.0",
     "truststore>=0.10.5",
 ]
+
+[project.urls]
+Repository = "https://github.com/Muath-S-Alshammari/daleel"
 
 [dependency-groups]
 # Gradio demo on top of the embed group; retrieval runs on CPU there.
