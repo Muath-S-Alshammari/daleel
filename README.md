@@ -306,6 +306,29 @@ two thirds of the award after more than five and under ten years of service.
 - The thresholds were not re-tuned on golden: golden has now been seen, and re-tuning on it would leave no held-out estimate. Fixing the over-refusal needs a larger dev set and a fresh test set.
 <!-- END GENERATED: findings -->
 
+## Live demo
+
+`demo/app.py` is a Gradio page in Arabic with three tabs: ask a question, browse the final
+evaluation record by record, and search the articles. The first tab runs the pipeline above:
+retrieval on CPU, then one GPU call for the generator, G1-G5 and the G6 verifier. An answer is
+shown with the full text of each cited article. A refusal is shown with its reason and never with
+the rejected draft. Questions and answers are not logged or stored. The page also has a named API
+endpoint, `ask`, described in [space/README.md](space/README.md).
+
+The live models are the evaluated checkpoints with their 4-bit weights saved
+(`daleel.generation.saved`), so that they can run on ZeroGPU.
+[docs/zerogpu_smoke.json](docs/zerogpu_smoke.json) compares fixed dev questions there with a local
+run: text, citations and decisions were identical, while verifier scores differed slightly. A
+question close to the G6 threshold can therefore be decided differently from the evaluated run.
+
+```
+uv run --group demo python demo/app.py                    # CPU only, live answering off
+uv run --group demo python scripts/push_space.py          # check the Space package, dry run
+```
+
+With `DALEEL_LIVE=1`, `--group llm` and a CUDA GPU the first command answers live too. It downloads
+both models, and loads them one at a time when the GPU cannot hold both.
+
 ## Limitations
 
 - The questions were written for this project: drafted with an LLM and reviewed by the author.

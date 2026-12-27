@@ -1,0 +1,15 @@
+torch==2.13.0
+transformers==5.27.1
+sentence-transformers==6.3.0
+bitsandbytes==0.51.0
+accelerate==1.16.0
+protobuf==7.37.0
+sentencepiece==0.2.3
+safetensors==0.8.0
+tokenizers==0.23.3
+huggingface-hub==2.7.0
+numpy==2.5.5
+httpx==0.29.0
+beautifulsoup4==4.15.0
+truststore==0.10.5
+spaces==0.52.1

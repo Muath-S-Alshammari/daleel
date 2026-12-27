@@ -1,22 +1,29 @@
-"""Gradio demo of Daleel: the final golden evaluation and article search, on CPU with no LLM.
+"""Gradio demo of Daleel: live answers, the final golden evaluation and article search.
 
-uv run --group demo python demo/app.py
+uv run --group demo python demo/app.py                   live answering off, everything on CPU
+uv run --group demo --group llm python demo/app.py       with DALEEL_LIVE=1 and a CUDA GPU
 
 The first start downloads the encoder and computes the article vectors (cached in .cache/demo).
+Live answering runs on ZeroGPU, or locally with DALEEL_LIVE=1, which downloads both models
+(11 GB). Without them the page still starts and says that live answering is unavailable.
 """
+
+import spaces  # isort: skip  (before torch, so that its CUDA emulation is active on ZeroGPU)
 
 import html
 import logging
+import re
 import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import gradio as gr
+import live
 
 from daleel.eval.final import Outcome
 from daleel.generation.gate import MIN_SUPPORT, MIN_VERIFY, MODEL_REFUSAL
-from daleel.generation.prompt import label
+from daleel.generation.prompt import REFUSAL, label
 from daleel.report import pvalue, short
 from data import (
     ANSWERABLE_SET,
@@ -37,24 +44,29 @@ from data import (
     Record,
     Results,
     comparison,
+    config_problems,
+    example_questions,
     filter_records,
     headline,
     load_index,
     load_results,
-    search,
+    searcher,
 )
 
 logger = logging.getLogger(__name__)
 
 TITLE = "دليل"
 SUBTITLE = (
-    "أسئلة وأجوبة عن نظام العمل السعودي تستشهد بالمواد وترفض حين لا تجد دليلاً. تعرض هذه الصفحة"
-    " نتائج التقييم النهائي والبحث في مواد النظام، ولا تشغّل نموذجاً لغوياً."
+    "أسئلة وأجوبة عن نظام العمل السعودي تستشهد بالمواد وترفض حين لا تجد دليلاً. اسأل مباشرة، أو"
+    " تصفّح نتائج التقييم النهائي، أو ابحث في مواد النظام."
 )
 DISCLAIMER = "ليس استشارة قانونية، وليس نظاماً رسمياً لوزارة الموارد البشرية والتنمية الاجتماعية"
 REPO_URL = "https://github.com/Muath-S-Alshammari/daleel"
 ALL = "all"
-MAX_QUERY_CHARS = 500
+MAX_QUERY_CHARS = live.MAX_QUESTION_CHARS
+GPU_SECONDS = 30
+# Requests handled at once. Each ZeroGPU call has a worker of its own; a local GPU has one.
+ZEROGPU_CONCURRENCY = 4
 
 SET_LABELS = {
     ANSWERABLE_SET: "قابلة للإجابة كما كُتبت",
@@ -120,8 +132,51 @@ SEARCH_GUIDANCE = (
     " بالمسترجع المستخدم في التقييم النهائي، بلا توليد إجابة."
 )
 EMPTY_QUERY = "اكتب سؤالاً أولاً."
+LONG_QUERY = f"السؤال أطول من {MAX_QUERY_CHARS} حرف."
 SEARCH_ERROR = "تعذّر البحث الآن، حاول بعد قليل."
 NO_RECORDS = "لا توجد سجلات تطابق هذه المرشحات."
+ASK_GUIDANCE = (
+    "اكتب سؤالاً عن نظام العمل أو اختر أحد الأمثلة، ثم اضغط «اسأل». تظهر هنا الإجابة مع نص المواد"
+    " المستشهد بها، أو رفض مع سببه. يستغرق ذلك عادة أقل من نصف دقيقة."
+)
+ASK_INFO = "لا تُدخل بيانات شخصية. الإجابات ليست استشارة قانونية."
+LIVE_OFF = (
+    "الإجابة المباشرة غير متاحة في هذه النسخة لأن النماذج لا تعمل عليها. يمكنك تصفّح نتائج"
+    " التقييم أو البحث في مواد النظام من التبويبين الآخرين."
+)
+# Why a question was refused, for a reader who does not know the gate.
+REFUSAL_REASONS = {
+    MODEL_REFUSAL: "رأى النموذج أن المواد المسترجعة لا تجيب عن السؤال.",
+    "no_citation": "لم يذكر النموذج المادة التي استند إليها، فلم تُعرض إجابته.",
+    "unparsed_or_unknown": "استشهد النموذج بمادة لا يمكن التعرف عليها في النظام، فلم تُعرض إجابته.",
+    "outside_context": "استشهد النموذج بمادة ليست من المواد المسترجعة، فلم تُعرض إجابته.",
+    "number_not_grounded": (
+        "ذكر النموذج رقماً أو مدة لا ترد في المواد التي استشهد بها، فلم تُعرض إجابته."
+    ),
+    "low_support": "ابتعدت صياغة النموذج عن نص المواد التي استشهد بها، فلم تُعرض إجابته.",
+    "low_verify": (
+        "راجع نموذج ثانٍ المواد المستشهد بها ولم يطمئن إلى أنها تجيب عن السؤال إجابة صريحة،"
+        " فلم تُعرض الإجابة."
+    ),
+}
+FAILURE_MESSAGES = {
+    live.EMPTY_QUESTION: EMPTY_QUERY,
+    live.LONG_QUESTION: LONG_QUERY,
+    live.NO_MODELS: LIVE_OFF,
+    live.SEARCH_FAILED: SEARCH_ERROR,
+    live.QUOTA: (
+        "انتهت حصتك الحالية من وقت المعالج الرسومي على Hugging Face، فلم تُولَّد إجابة. حاول لاحقاً،"
+        " أو سجّل الدخول إلى Hugging Face للحصول على حصة أكبر. المواد الأقرب إلى سؤالك أدناه."
+    ),
+    live.QUEUE_TIMEOUT: (
+        "لم يتوفر معالج رسومي في الوقت المحدد بسبب الازدحام، فلم تُولَّد إجابة. حاول بعد قليل."
+        " المواد الأقرب إلى سؤالك أدناه."
+    ),
+    live.GPU_ERROR: (
+        "تعذّر توليد الإجابة بسبب خطأ تقني. حاول مرة أخرى. المواد الأقرب إلى سؤالك أدناه."
+    ),
+}
+BOLD = re.compile(r"\*\*(.+?)\*\*")
 
 THEME = gr.themes.Base(
     primary_hue=gr.themes.colors.teal,
@@ -195,6 +250,17 @@ LAUNCH_OPTIONS = {
 }
 
 SearchFn = Callable[[str], Sequence[tuple[Mapping[str, Any], float]]]
+
+RESULTS = load_results()
+# Before any model is loaded or any text is encoded.
+live.keep_driver_untouched(spaces.config.Config.zero_gpu)
+# At module level, as ZeroGPU needs: the weights are packed when the app launches.
+MODELS = live.load_models(spaces.config.Config.zero_gpu)
+
+
+@spaces.GPU(duration=GPU_SECONDS)
+def gpu_decide(question: str, article_ids: list[str]) -> live.Decision:
+    return live.safe_decide(question, article_ids, MODELS, RESULTS.corpus)
 
 
 def esc(value: Any) -> str:
@@ -304,6 +370,19 @@ def retrieved_tags(article_id: str, d: Mapping[str, Any], o: Outcome) -> str:
     return "".join(f" {t}" for t in tags)
 
 
+def cited_html(corpus: Mapping[str, Mapping[str, Any]], ids: Sequence[str]) -> str:
+    texts = "".join(
+        '<div class="dl-article">'
+        f"<h4>{esc(article_label(corpus, a))} "
+        f"{tag(STATUS_LABELS.get(corpus[a]['status'], corpus[a]['status']), 'gray')}</h4>"
+        f'<p class="dl-text">{esc(corpus[a]["text"])}</p></div>'
+        for a in ids
+        if a in corpus
+    )
+    texts = texts or '<p class="dl-note">لم يستشهد بأي مادة.</p>'
+    return f'<section class="dl-card"><h3>نص المواد المستشهد بها</h3>{texts}</section>'
+
+
 def record_html(record: Record, corpus: Mapping[str, Mapping[str, Any]]) -> str:
     """One record: question, articles, raw output, citations, gate decision, cited text."""
     d, o, checks = record.data, record.outcome, record.checks
@@ -367,16 +446,7 @@ def record_html(record: Record, corpus: Mapping[str, Mapping[str, Any]]) -> str:
         f"<dt>درجة التحقق {ltr(f'(G6 &lt; {MIN_VERIFY})')}</dt><dd>{score(o.verify)}</dd>"
         f"{judged}</dl></section>"
     )
-    texts = "".join(
-        '<div class="dl-article">'
-        f"<h4>{esc(article_label(corpus, a))} "
-        f"{tag(STATUS_LABELS.get(corpus[a]['status'], corpus[a]['status']), 'gray')}</h4>"
-        f'<p class="dl-text">{esc(corpus[a]["text"])}</p></div>'
-        for a in o.cited
-        if a in corpus
-    )
-    texts = texts or '<p class="dl-note">لم يستشهد بأي مادة.</p>'
-    cited_texts = f'<section class="dl-card"><h3>نص المواد المستشهد بها</h3>{texts}</section>'
+    cited_texts = cited_html(corpus, o.cited)
     question = (
         f'<section class="dl-card">{head}'
         f'<p class="dl-question" style="margin-top: 10px">{esc(d["question"])}</p></section>'
@@ -429,8 +499,8 @@ def show(results: Results, model: str, key: str | None) -> str:
     return message_html(NO_RECORDS)
 
 
-def hits_html(hits: Sequence[tuple[Mapping[str, Any], float]], seconds: float) -> str:
-    cards = "".join(
+def hit_cards(hits: live.Hits) -> str:
+    return "".join(
         '<section class="dl-card"><div class="dl-hit-head">'
         f'<span class="dl-rank">{ltr(f"#{i}")}</span>'
         f"<h3>{esc(label(article))}</h3>"
@@ -440,9 +510,70 @@ def hits_html(hits: Sequence[tuple[Mapping[str, Any], float]], seconds: float) -
         f'</div><p class="dl-text">{esc(article["text"])}</p></section>'
         for i, (article, value) in enumerate(hits, 1)
     )
+
+
+def hits_html(hits: live.Hits, seconds: float) -> str:
     timing = ltr(f"{seconds * 1000:.0f} ms")
     return (
-        f'<div class="dl-hits"><p class="dl-count">زمن البحث على المعالج {timing}</p>{cards}</div>'
+        f'<div class="dl-hits"><p class="dl-count">زمن البحث على المعالج {timing}</p>'
+        f"{hit_cards(hits)}</div>"
+    )
+
+
+def error_html(text: str) -> str:
+    return f'<div class="dl-error" role="alert">{esc(text)}</div>'
+
+
+def retrieved_html(hits: live.Hits, is_open: bool) -> str:
+    if not hits:
+        return ""
+    return (
+        f'<details class="dl-details"{" open" if is_open else ""}>'
+        f"<summary>المواد المسترجعة ({ltr(str(len(hits)))})</summary>"
+        f'<div class="dl-hits">{hit_cards(hits)}</div></details>'
+    )
+
+
+def answer_html(text: str) -> str:
+    """The model's answer, escaped; bold is the only markup kept."""
+    return f'<p class="dl-output" dir="auto">{BOLD.sub(r"<strong>\1</strong>", esc(text))}</p>'
+
+
+def reply_html(reply: live.Reply, corpus: Mapping[str, Mapping[str, Any]]) -> str:
+    if reply.status == live.ANSWERED:
+        body = (
+            f'<section class="dl-card"><div class="dl-record-head">{tag("إجابة", "ok")}</div>'
+            f"{answer_html(reply.answer or '')}</section>{cited_html(corpus, reply.cited)}"
+        )
+    elif reply.status == live.REFUSED:
+        body = (
+            f'<section class="dl-card"><div class="dl-record-head">{tag("رفض", "gray")}</div>'
+            f'<p class="dl-question">{esc(REFUSAL)}</p>'
+            f'<p class="dl-note">السبب: {esc(REFUSAL_REASONS[reply.reason])}</p></section>'
+        )
+    elif reply.status == live.ERROR:
+        body = error_html(FAILURE_MESSAGES[reply.reason])
+    else:
+        body = message_html(FAILURE_MESSAGES[reply.reason])
+    decided = reply.status in (live.ANSWERED, live.REFUSED)
+    return f'<div class="dl-record">{body}{retrieved_html(reply.hits, not decided)}</div>'
+
+
+def about_html(results: Results) -> str:
+    """What the live tab is, with the evaluated numbers of the generator it runs."""
+    metrics = results.reports[results.default]["metrics"]
+    correct = metrics["answerable"]["correct"]
+    refused = metrics["should_refuse"]["correctly_refused"]
+    return (
+        '<section class="dl-section dl-about"><h2>عن هذه الصفحة</h2><ul class="dl-note">'
+        "<li>نموذج بحثي أولي، وليس استشارة قانونية ولا نظاماً رسمياً.</li>"
+        "<li>يغطي نظام العمل وحده، ولا يغطي لائحته التنفيذية.</li>"
+        "<li>لا تُدخل بيانات شخصية. لا يحفظ التطبيق الأسئلة ولا الإجابات.</li>"
+        f"<li>في التقييم النهائي أجاب إجابة صحيحة عن {ltr(f'{correct["hits"]}/{correct["n"]}')} من"
+        f" الأسئلة القابلة للإجابة، ورفض {ltr(f'{refused["hits"]}/{refused["n"]}')} مما يجب رفضه."
+        "</li>"
+        "<li>قد تختلف الدرجات قليلاً على هذا العتاد عن التقييم، فقد يُحسم سؤال قريب من حد القبول"
+        " بقرار مختلف.</li></ul></section>"
     )
 
 
@@ -450,14 +581,14 @@ def find(question: str | None, search_fn: SearchFn) -> str:
     if not question or not question.strip():
         return message_html(EMPTY_QUERY)
     if len(question) > MAX_QUERY_CHARS:
-        return message_html(f"السؤال أطول من {MAX_QUERY_CHARS} حرف.")
+        return message_html(LONG_QUERY)
     start = time.perf_counter()
     try:
         hits = search_fn(question.strip())
-    except Exception:
+    except Exception as exc:
         # A raised error would show Gradio's English error card. The query is not logged.
-        logger.exception("search failed")
-        return f'<div class="dl-error" role="alert">{esc(SEARCH_ERROR)}</div>'
+        logger.error("search failed: %s", live.describe(exc))
+        return error_html(SEARCH_ERROR)
     seconds = time.perf_counter() - start
     logger.info("search %.0f ms", seconds * 1000)
     return hits_html(hits, seconds)
@@ -493,14 +624,61 @@ def results_tab(results: Results) -> None:
             lambda *values: on_filter(results, *values),
             inputs=filters,
             outputs=[record, count, detail],
+            api_visibility="private",
             show_progress="hidden",
         )
     record.input(
         lambda m, key: show(results, m, key),
         inputs=[model, record],
         outputs=detail,
+        api_visibility="private",
         show_progress="hidden",
     )
+
+
+def ask_tab(
+    results: Results, search_fn: SearchFn, gpu_fn: live.GpuFn | None, concurrency: int
+) -> None:
+    available = gpu_fn is not None
+
+    def ask(question: str) -> dict[str, Any]:
+        """Answer an Arabic question about the Saudi Labor Law from its articles, or refuse."""
+        return live.as_json(live.ask(question, search_fn, gpu_fn), results.corpus)
+
+    with gr.Row(equal_height=False):
+        with gr.Column(scale=2, min_width=300):
+            text = gr.Textbox(
+                label="السؤال",
+                info=ASK_INFO,
+                placeholder="اكتب سؤالك عن نظام العمل",
+                lines=3,
+                max_length=MAX_QUERY_CHARS,
+                rtl=True,
+                interactive=available,
+            )
+            if available:
+                gr.Examples(
+                    [[q] for q in example_questions()],
+                    inputs=text,
+                    cache_examples=False,
+                    label="أمثلة، منها ما لا يجيب عنه النظام",
+                )
+            button = gr.Button("اسأل", variant="primary", interactive=available)
+        with gr.Column(scale=3, min_width=300):
+            shown = html_block(message_html(ASK_GUIDANCE if available else LIVE_OFF))
+    html_block(about_html(results))
+    limits = {"concurrency_limit": concurrency, "concurrency_id": "ask"}
+    if available:
+        gr.on(
+            [button.click, text.submit],
+            lambda q: reply_html(live.ask(q, search_fn, gpu_fn), results.corpus),
+            inputs=text,
+            outputs=shown,
+            api_visibility="private",
+            show_progress="full",
+            **limits,
+        )
+    gr.api(ask, api_name="ask", **limits)
 
 
 def search_tab(search_fn: SearchFn) -> None:
@@ -522,15 +700,20 @@ def search_tab(search_fn: SearchFn) -> None:
             lambda q: find(q, search_fn),
             inputs=text,
             outputs=found,
-            api_name=False,
+            api_visibility="private",
             show_progress="minimal",
         )
 
 
-def build_demo(results: Results, search_fn: SearchFn) -> gr.Blocks:
+def build_demo(
+    results: Results, search_fn: SearchFn, gpu_fn: live.GpuFn | None = None, concurrency: int = 1
+) -> gr.Blocks:
+    """gpu_fn is None when live answering is unavailable."""
     with gr.Blocks(title=f"{TITLE} | نظام العمل السعودي", analytics_enabled=False) as demo:
         html_block(f'<header class="dl-header"><h1>{TITLE}</h1><p>{esc(SUBTITLE)}</p></header>')
         with gr.Tabs():
+            with gr.Tab("اسأل دليل"):
+                ask_tab(results, search_fn, gpu_fn, concurrency)
             with gr.Tab("نتائج التقييم"):
                 results_tab(results)
             with gr.Tab("البحث في النظام"):
@@ -542,21 +725,26 @@ def build_demo(results: Results, search_fn: SearchFn) -> gr.Blocks:
     return demo
 
 
-def main() -> None:
+def setup_logging() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    # At INFO httpx logs request URLs, which hold visitor IPs and ZeroGPU tokens on the Space.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+def main() -> None:
+    setup_logging()
     start = time.perf_counter()
-    results = load_results()
-    loaded = time.perf_counter()
-    index = load_index(results.corpus, results.corpus_sha256)
-    ready = time.perf_counter()
-    logger.info(
-        "results in %.1fs, index in %.1fs (vectors from cache: %s), ready in %.1fs",
-        loaded - start,
-        ready - loaded,
-        index.from_cache,
-        ready - start,
-    )
-    build_demo(results, lambda q: search(index, results.corpus, q)).launch(**LAUNCH_OPTIONS)
+    index = load_index(RESULTS.corpus, RESULTS.corpus_sha256)
+    seconds = time.perf_counter() - start
+    logger.info("index in %.1fs (vectors from cache: %s)", seconds, index.from_cache)
+    gpu_fn = gpu_decide if MODELS else None
+    if problems := config_problems(RESULTS):
+        logger.error("live answering is off, final_eval.json disagrees: %s", "; ".join(problems))
+        gpu_fn = None
+    logger.info("live answering: %s", "on" if gpu_fn else "unavailable")
+    concurrency = ZEROGPU_CONCURRENCY if spaces.config.Config.zero_gpu else 1
+    demo = build_demo(RESULTS, searcher(index, RESULTS.corpus), gpu_fn, concurrency)
+    demo.launch(**LAUNCH_OPTIONS)
 
 
 if __name__ == "__main__":

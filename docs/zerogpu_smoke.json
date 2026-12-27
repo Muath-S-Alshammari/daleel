@@ -1,0 +1,226 @@
+{
+  "report_sha256": "57cd3c6f23a96b33a65defe374d3a47def6f9a9c978af645b8556fe0de655d17",
+  "question_set": "dev_v1",
+  "reference": {
+    "gpu": "NVIDIA GeForce RTX 4070",
+    "versions": {
+      "torch": "2.15.0+cu134",
+      "cuda": "13.4",
+      "transformers": "5.27.1",
+      "bitsandbytes": "0.51.0",
+      "accelerate": "1.16.0",
+      "safetensors": "0.8.0",
+      "huggingface_hub": "2.7.0"
+    }
+  },
+  "zerogpu": {
+    "gpu": {
+      "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+      "total_memory_gib": 47.4,
+      "attention": "sdpa",
+      "peak_reserved_gib": 12.39
+    },
+    "versions": {
+      "python": "3.12.12",
+      "torch": "2.13.0+cu130",
+      "torch_cuda": "13.0",
+      "transformers": "5.27.1",
+      "bitsandbytes": "0.51.0",
+      "accelerate": "1.16.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.7.0",
+      "gradio": "6.34.0",
+      "spaces": "0.52.1"
+    }
+  },
+  "models": {
+    "generator": {
+      "repo_id": "Muath-S-Alshammari/daleel-qwen3.5-9b-nf4",
+      "revision": "3d556a29f84d86e3bbe7cb4cc578a1ac4d80c108",
+      "load_seconds": 6.1,
+      "weights_sha256": "f62d2028f36666854a65ea2401ed5293fb1d1fc0de4dc788338f6b89538a6bf5"
+    },
+    "verifier": {
+      "repo_id": "Muath-S-Alshammari/daleel-allam-7b-instruct-nf4",
+      "revision": "33449fe4cd2075467a004fb0dcf791b750d934c6",
+      "load_seconds": 2.2,
+      "weights_sha256": "c8125884922531fdf5261ee7879df666dd1b6bb191b94580f552d33e58f22776"
+    }
+  },
+  "summary": {
+    "cases": 6,
+    "completed": 6,
+    "errors": 0,
+    "same_as_reference": {
+      "text_identical": 6,
+      "token_counts_identical": 6,
+      "citations_identical": 6,
+      "decision_identical": 6,
+      "verifier_prompt_identical": 6,
+      "tensor_hashes_match": 6,
+      "g6_identical": 1
+    },
+    "g6_max_abs_diff": 0.05442591017656573,
+    "gpu_function_seconds": 32.8,
+    "wall_seconds": 72.9
+  },
+  "cases": [
+    {
+      "id": "d001",
+      "prompt_tokens": 1940,
+      "new_tokens": 53,
+      "decision": "answer",
+      "reason": null,
+      "g6_score": 0.9820143603201057,
+      "comparison": {
+        "text_identical": true,
+        "token_counts_identical": true,
+        "citations_identical": true,
+        "decision_identical": true,
+        "verifier_prompt_identical": true,
+        "tensor_hashes_match": true,
+        "g6_reference": 0.9859367601133422,
+        "g6_abs_diff": 0.003922399793236497
+      },
+      "timing": {
+        "queue_and_setup_seconds": 4.09,
+        "gpu_function_seconds": 4.01,
+        "first_token_seconds": 1.013,
+        "generation_seconds": 3.726,
+        "decode_tokens_per_second": 19.2,
+        "verify_seconds": 0.091
+      }
+    },
+    {
+      "id": "d003",
+      "prompt_tokens": 675,
+      "new_tokens": 53,
+      "decision": "answer",
+      "reason": null,
+      "g6_score": 0.977023265443668,
+      "comparison": {
+        "text_identical": true,
+        "token_counts_identical": true,
+        "citations_identical": true,
+        "decision_identical": true,
+        "verifier_prompt_identical": true,
+        "tensor_hashes_match": true,
+        "g6_reference": 0.9796681286311776,
+        "g6_abs_diff": 0.0026448631875095607
+      },
+      "timing": {
+        "queue_and_setup_seconds": 3.01,
+        "gpu_function_seconds": 3.61,
+        "first_token_seconds": 0.806,
+        "generation_seconds": 3.34,
+        "decode_tokens_per_second": 20.5,
+        "verify_seconds": 0.084
+      }
+    },
+    {
+      "id": "d007",
+      "prompt_tokens": 931,
+      "new_tokens": 209,
+      "decision": "answer",
+      "reason": null,
+      "g6_score": 0.8354921369977272,
+      "comparison": {
+        "text_identical": true,
+        "token_counts_identical": true,
+        "citations_identical": true,
+        "decision_identical": true,
+        "verifier_prompt_identical": true,
+        "tensor_hashes_match": true,
+        "g6_reference": 0.8175850836088444,
+        "g6_abs_diff": 0.017907053388882765
+      },
+      "timing": {
+        "queue_and_setup_seconds": 2.87,
+        "gpu_function_seconds": 14.54,
+        "first_token_seconds": 1.078,
+        "generation_seconds": 14.252,
+        "decode_tokens_per_second": 15.8,
+        "verify_seconds": 0.099
+      }
+    },
+    {
+      "id": "d019",
+      "prompt_tokens": 839,
+      "new_tokens": 13,
+      "decision": "answer",
+      "reason": null,
+      "g6_score": 0.9796680790822384,
+      "comparison": {
+        "text_identical": true,
+        "token_counts_identical": true,
+        "citations_identical": true,
+        "decision_identical": true,
+        "verifier_prompt_identical": true,
+        "tensor_hashes_match": true,
+        "g6_reference": 0.9796680722151035,
+        "g6_abs_diff": 6.867134860755186e-09
+      },
+      "timing": {
+        "queue_and_setup_seconds": 14.0,
+        "gpu_function_seconds": 1.88,
+        "first_token_seconds": 0.949,
+        "generation_seconds": 1.574,
+        "decode_tokens_per_second": 19.2,
+        "verify_seconds": 0.097
+      }
+    },
+    {
+      "id": "d020",
+      "prompt_tokens": 2099,
+      "new_tokens": 17,
+      "decision": "refuse",
+      "reason": "model_refusal",
+      "g6_score": null,
+      "comparison": {
+        "text_identical": true,
+        "token_counts_identical": true,
+        "citations_identical": true,
+        "decision_identical": true,
+        "verifier_prompt_identical": true,
+        "tensor_hashes_match": true,
+        "g6_reference": null,
+        "g6_abs_diff": null
+      },
+      "timing": {
+        "queue_and_setup_seconds": 5.99,
+        "gpu_function_seconds": 2.28,
+        "first_token_seconds": 1.156,
+        "generation_seconds": 2.074,
+        "decode_tokens_per_second": 17.4,
+        "verify_seconds": null
+      }
+    },
+    {
+      "id": "d016-twin",
+      "prompt_tokens": 1191,
+      "new_tokens": 99,
+      "decision": "refuse",
+      "reason": "low_verify",
+      "g6_score": 0.6513756096060928,
+      "comparison": {
+        "text_identical": true,
+        "token_counts_identical": true,
+        "citations_identical": true,
+        "decision_identical": true,
+        "verifier_prompt_identical": true,
+        "tensor_hashes_match": true,
+        "g6_reference": 0.7058015197826585,
+        "g6_abs_diff": 0.05442591017656573
+      },
+      "timing": {
+        "queue_and_setup_seconds": 9.53,
+        "gpu_function_seconds": 6.52,
+        "first_token_seconds": 0.943,
+        "generation_seconds": 6.191,
+        "decode_tokens_per_second": 18.7,
+        "verify_seconds": 0.104
+      }
+    }
+  ]
+}

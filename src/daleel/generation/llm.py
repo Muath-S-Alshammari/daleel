@@ -77,13 +77,11 @@ class HFGenerator:
             bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=torch.bfloat16,
         )
-        self.spec = spec
-        self.max_new_tokens = max_new_tokens
-        self.tokenizer = transformers.AutoTokenizer.from_pretrained(
+        tokenizer = transformers.AutoTokenizer.from_pretrained(
             spec.model_id, revision=spec.revision
         )
         model_class = getattr(transformers, spec.model_class)
-        self.model = model_class.from_pretrained(
+        model = model_class.from_pretrained(
             spec.model_id,
             revision=spec.revision,
             quantization_config=quantization,
@@ -91,10 +89,18 @@ class HFGenerator:
             dtype=torch.bfloat16,
             use_kernels=False,
         )
-        self.model.eval()
-        self.revision = resolved_revision(spec)
-        if self.revision != spec.revision:
-            raise RuntimeError(f"loaded revision {self.revision}, expected {spec.revision}")
+        revision = resolved_revision(spec)
+        if revision != spec.revision:
+            raise RuntimeError(f"loaded revision {revision}, expected {spec.revision}")
+        self.setup(spec, tokenizer, model, max_new_tokens)
+
+    def setup(self, spec: LLMSpec, tokenizer: Any, model: Any, max_new_tokens: int) -> None:
+        """Everything after loading, shared with daleel.generation.saved."""
+        self.spec = spec
+        self.revision = spec.revision
+        self.max_new_tokens = max_new_tokens
+        self.tokenizer = tokenizer
+        self.model = model.eval()
         self.context_window = self.model.config.get_text_config().max_position_embeddings
         stops = spec.stop_tokens or (self.tokenizer.eos_token,)
         self.stop_ids = [self.tokenizer.convert_tokens_to_ids(t) for t in stops]
