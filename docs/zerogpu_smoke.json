@@ -59,11 +59,12 @@
       "decision_identical": 6,
       "verifier_prompt_identical": 6,
       "tensor_hashes_match": 6,
-      "g6_identical": 1
+      "g6_identical": 0
     },
     "g6_max_abs_diff": 0.05442591017656573,
     "gpu_function_seconds": 32.8,
-    "wall_seconds": 72.9
+    "wall_seconds": 72.9,
+    "g6_cases": 5
   },
   "cases": [
     {

@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 
 import numpy as np
 import pytest
@@ -15,6 +16,7 @@ from daleel.retrieval.encoders import encoder_fingerprint
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 push_space = importlib.import_module("push_space")
+summarize_smoke = importlib.import_module("summarize_smoke")
 
 README = (ROOT / "space" / "README.md").read_text(encoding="utf-8")
 PINS = (ROOT / "space" / "requirements.txt").read_text(encoding="utf-8")
@@ -124,7 +126,7 @@ def test_stage_refuses_a_folder_with_files(tmp_path):
 def test_a_dry_run_never_pushes(monkeypatch, capsys):
     monkeypatch.setattr(push_space, "read_package", lambda: {"README.md": b""})
     monkeypatch.setattr(push_space, "package_problems", lambda package: [])
-    monkeypatch.setattr(push_space, "push", lambda package: pytest.fail("pushed"))
+    monkeypatch.setattr(push_space, "push", lambda *args: pytest.fail("pushed"))
     assert push_space.main([]) == 0
     assert "dry run" in capsys.readouterr().out
 
@@ -132,7 +134,7 @@ def test_a_dry_run_never_pushes(monkeypatch, capsys):
 def test_push_stops_at_a_problem(monkeypatch):
     monkeypatch.setattr(push_space, "read_package", lambda: {"README.md": b""})
     monkeypatch.setattr(push_space, "package_problems", lambda package: ["bad"])
-    monkeypatch.setattr(push_space, "push", lambda package: pytest.fail("pushed"))
+    monkeypatch.setattr(push_space, "push", lambda *args: pytest.fail("pushed"))
     assert push_space.main(["--push"]) == 1
 
 
@@ -141,6 +143,114 @@ def test_push_refuses_uncommitted_changes(monkeypatch, capsys):
     monkeypatch.setattr(push_space, "git", lambda *args: " M demo/app.py")
     assert push_space.push({}) == 1
     assert "not clean" in capsys.readouterr().out
+
+
+class FakeHub:
+    """The HfApi calls push makes. It has no method that changes visibility, so one would fail."""
+
+    def __init__(self, private: bool | None) -> None:
+        self.private = private  # None: the Space does not exist
+        self.created: list[dict] = []
+        self.commits: list[list[str]] = []
+
+    def whoami(self):
+        return {"name": push_space.OWNER}
+
+    def space_info(self, repo_id):
+        if self.private is None:
+            raise LookupError(repo_id)
+        return SimpleNamespace(private=self.private)
+
+    def create_repo(self, repo_id, **options):
+        self.created.append(options)
+        self.private = options["private"]
+
+    def create_commit(self, repo_id, *, repo_type, operations, commit_message):
+        self.commits.append(operations)
+        return SimpleNamespace(commit_url="url")
+
+    def list_repo_files(self, repo_id, repo_type):
+        return []
+
+    def get_space_runtime(self, repo_id):
+        return SimpleNamespace(requested_hardware=push_space.HARDWARE)
+
+
+@pytest.fixture
+def hub(monkeypatch):
+    """push() against a FakeHub, without huggingface_hub, a login or the network."""
+
+    def install(private: bool | None) -> FakeHub:
+        api = FakeHub(private)
+        module, errors = ModuleType("huggingface_hub"), ModuleType("huggingface_hub.errors")
+        module.HfApi = lambda: api
+        module.CommitOperationAdd = lambda name, data: name
+        module.SpaceHardware = str
+        errors.RepositoryNotFoundError = LookupError
+        monkeypatch.setitem(sys.modules, "huggingface_hub", module)
+        monkeypatch.setitem(sys.modules, "huggingface_hub.errors", errors)
+        monkeypatch.setattr(push_space, "git", lambda *args: "" if "status" in args else "abc1234")
+        return api
+
+    return install
+
+
+@pytest.mark.parametrize("allow_public", [False, True])
+def test_a_new_space_is_always_private(hub, allow_public):
+    api = hub(None)
+    assert push_space.push({"a.py": b""}, allow_public) == 0
+    assert [options["private"] for options in api.created] == [True]
+    assert api.commits == [["a.py"]]
+
+
+@pytest.mark.parametrize("allow_public", [False, True])
+def test_a_private_space_is_updated_and_stays_private(hub, allow_public):
+    api = hub(True)
+    assert push_space.push({"a.py": b""}, allow_public) == 0
+    assert (api.private, api.created, api.commits) == (True, [], [["a.py"]])
+
+
+def test_a_public_space_is_refused_by_default(hub, capsys):
+    api = hub(False)
+    assert push_space.push({"a.py": b""}) == 1
+    assert (api.private, api.created, api.commits) == (False, [], [])
+    assert "--allow-public" in capsys.readouterr().out
+
+
+def test_a_public_space_is_updated_with_the_flag_and_stays_public(hub):
+    api = hub(False)
+    assert push_space.push({"a.py": b""}, allow_public=True) == 0
+    assert (api.private, api.created, api.commits) == (False, [], [["a.py"]])
+
+
+@pytest.mark.parametrize(
+    ("argv", "allowed"), [(["--push"], False), (["--push", "--allow-public"], True)]
+)
+def test_the_flag_reaches_push(monkeypatch, argv, allowed):
+    calls = []
+    monkeypatch.setattr(push_space, "read_package", lambda: {"README.md": b""})
+    monkeypatch.setattr(push_space, "package_problems", lambda package: [])
+    monkeypatch.setattr(push_space, "push", lambda package, allow: calls.append(allow) or 0)
+    assert push_space.main(argv) == 0
+    assert calls == [allowed]
+
+
+def test_the_flag_needs_push():
+    with pytest.raises(SystemExit):
+        push_space.main(["--allow-public"])
+
+
+def test_g6_counts_leave_out_cases_without_a_score():
+    results = [
+        {"g6_score": score, "comparison": {"g6_identical": identical}}
+        for score, identical in ((0.9, True), (0.8, False), (None, True))
+    ]
+    report = {"cases": 3, "same_as_reference": {"text_identical": 3, "g6_identical": 2}}
+    assert summarize_smoke.with_g6_counts(report, results) == {
+        "cases": 3,
+        "same_as_reference": {"text_identical": 3, "g6_identical": 1},
+        "g6_cases": 2,
+    }
 
 
 def test_smoke_summary_is_the_six_case_run_without_texts_or_paths():
@@ -152,6 +262,10 @@ def test_smoke_summary_is_the_six_case_run_without_texts_or_paths():
         assert comparison["text_identical"] and comparison["decision_identical"]
         assert comparison["citations_identical"]
         assert "output" not in case
+    scored = [c for c in summary["cases"] if c["g6_score"] is not None]
+    identical = sum(c["comparison"]["g6_abs_diff"] == 0 for c in scored)
+    assert summary["summary"]["g6_cases"] == len(scored) == 5
+    assert summary["summary"]["same_as_reference"]["g6_identical"] == identical
     for role, model in (
         ("generator", push_space.saved.GENERATOR),
         ("verifier", push_space.saved.VERIFIER),
